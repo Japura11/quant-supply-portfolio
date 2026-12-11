@@ -10,8 +10,8 @@
 
 ```
 04_GARCH_Volatility/
-├── 1_Finance_Concept.ipynb     ← GARCH/EGARCH sobre tipo de cambio PEN/USD (BCRP)
-├── 2_Supply_Adaptation.ipynb   ← GARCH sobre residuos de demanda Alicorp Aceites
+├── 1_Finance_Concept_GARCH.ipynb     ← GARCH/EGARCH sobre tipo de cambio PEN/USD (BCRP)
+├── 2_Supply_Adaptation_GARCH.ipynb   ← GARCH sobre residuos de demanda Alicorp Aceites
 ├── README.md
 └── data/                       ← generado al ejecutar los notebooks
     ├── finance_eda.png

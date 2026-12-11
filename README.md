@@ -4,6 +4,20 @@
 **Autor:** Richard Alburquerque — [@Japura11](https://github.com/Japura11)  
 **Descripción:** Portafolio de notebooks que aplica modelos cuantitativos de finanzas a Supply Chain. Dos notebooks por modelo: origen financiero + adaptación a Supply Chain con datos peruanos.
 
+![Monte Carlo bootstrap](assets/monte_carlo_bootstrap.gif)
+
+## 00 · Diagnóstico antes que modelo (app)
+
+Sube una serie y la app dice qué tipo de serie es (módulos A–G de la Fase 3 EDA), qué modelo usar y cuál descartar, y cómo calcular su stock de seguridad. La recomendación sale de la Tabla Maestra EDA → MODELO y se confirma con un backtest de origen móvil contra el mejor pronóstico ingenuo.
+
+```bash
+cd 00_Diagnostico && pip install -r requirements.txt && streamlit run app.py
+```
+
+[Ver detalle →](00_Diagnostico/README.md)
+
+## 01–10 · Modelos de referencia
+
 > Los notebooks se visualizan en **nbviewer** (GitHub no renderiza `.ipynb` directamente).
 
 | # | Modelo | Finance Concept | Supply Adaptation |
@@ -11,7 +25,7 @@
 | 01 | RSI / MACD | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/01_RSI_MACD_Demand/1_Finance_Concept.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/01_RSI_MACD_Demand/2_Supply_Adaptation.ipynb?flush_cache=true) |
 | 02 | Volume & Demand Profile | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/02_Volume_Demand_Profile/1_Finance_Concept_VDP.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/02_Volume_Demand_Profile/2_Supply_Adaptation_VDP.ipynb?flush_cache=true) |
 | 03 | HMM Regime Switching | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/03_HMM_Regime_Switching/1_Finance_Concept_HMM.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/03_HMM_Regime_Switching/2_Supply_Adaptation_HMM.ipynb?flush_cache=true) |
-| 04 | GARCH Volatility | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/04_GARCH_Volatility/1_Finance_Concept_GARCH_Volatily.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/04_GARCH_Volatility/2_Supply_Adaptation_GARCH_Volatily.ipynb?flush_cache=true) |
+| 04 | GARCH Volatility | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/04_GARCH_Volatility/1_Finance_Concept_GARCH.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/04_GARCH_Volatility/2_Supply_Adaptation_GARCH.ipynb?flush_cache=true) |
 | 05 | HAR Realized Volatility | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/05_HAR_RV/1_Finance_Concept_HAR_RV.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/05_HAR_RV/2_Supply_Adaptation_HAR_RV.ipynb?flush_cache=true) |
 | 06 | Hurst Exponent | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/06_Hurst_Exponent/1_Finance_Concept_Hurst_Exponent.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/06_Hurst_Exponent/2_Supply_Adaptation_Hurst_Exponent.ipynb?flush_cache=true) |
 | 07 | Quantile / EVT | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/07_Quantile_EVT/1_Finance_Concept_EVT.ipynb?flush_cache=true) | [ver](https://nbviewer.org/github/Japura11/quant-supply-portfolio/blob/main/07_Quantile_EVT/2_Supply_Adaptation_EVT.ipynb?flush_cache=true) |
@@ -25,6 +39,8 @@
 
 ```
 quant-supply-portfolio/
+├── 00_Diagnostico/          ← app Streamlit: diagnóstico → modelo recomendado
+├── assets/
 ├── 01_RSI_MACD_Demand/
 ├── 02_Volume_Demand_Profile/
 ├── 03_HMM_Regime_Switching/
