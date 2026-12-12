@@ -29,6 +29,10 @@ SERIES_BCRP = {
     "PN02079AM": ("bcrp_produccion_manufacturera.csv", "Producción manufacturera, índice 2007=100"),
     "PN01770AM": ("bcrp_pbi_mensual.csv", "PBI mensual, índice 2007=100"),
     "PN01210PM": ("bcrp_tipo_cambio.csv", "Tipo de cambio bancario promedio, S/ por US$"),
+    "PN38705PM": ("bcrp_ipc_lima.csv", "Índice de precios al consumidor Lima Metropolitana, Dic.2021=100"),
+    "PN07819NM": ("bcrp_tasa_interbancaria.csv", "Tasa interbancaria promedio en MN, % efectivo anual"),
+    "PN01652XM": ("bcrp_cobre_lme.csv", "Cotización del cobre LME, ¢US$ por libra"),
+    "PN38718BM": ("bcrp_importaciones_fob.csv", "Importaciones FOB, millones de US$"),
 }
 
 MESES_ES = {"Ene": 1, "Feb": 2, "Mar": 3, "Abr": 4, "May": 5, "Jun": 6,

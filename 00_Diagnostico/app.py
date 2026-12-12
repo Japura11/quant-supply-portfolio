@@ -16,13 +16,18 @@ sys.path.insert(0, str(CARPETA))
 
 from diagnostico import SerieInvalidaError, diagnosticar, limpiar_serie  # noqa: E402
 from diagnostico import graficos  # noqa: E402
-from diagnostico.figura import html_figura  # noqa: E402
+from diagnostico.figura import html_figura, html_pieza  # noqa: E402
+from diagnostico.atlas import DOMINIOS, ESTADO_UNIVARIADA, enlace_repo, modelos_del_dominio, series_del_atlas, tabla_contraste, verificar_datos  # noqa: E402
 from diagnostico.textos import ESTRUCTURAS, FICHAS, FICHAS_MODULO, PRINCIPIO, evaluar_tabla, formula_viva  # noqa: E402
 
 DATASETS = {
     "PBI mensual · BCRP (real)": "bcrp_pbi_mensual.csv",
     "Producción manufacturera · BCRP (real)": "bcrp_produccion_manufacturera.csv",
     "Tipo de cambio S/ por US$ · BCRP (real)": "bcrp_tipo_cambio.csv",
+    "Tasa interbancaria MN · BCRP (real)": "bcrp_tasa_interbancaria.csv",
+    "IPC Lima Metropolitana · BCRP (real)": "bcrp_ipc_lima.csv",
+    "Importaciones FOB · BCRP (real)": "bcrp_importaciones_fob.csv",
+    "Cobre LME · BCRP (real)": "bcrp_cobre_lme.csv",
     "Consumo masivo semanal con campañas (sintético)": "sintetico_consumo_masivo_semanal.csv",
     "Repuesto de baja rotación (sintético)": "sintetico_repuesto_intermitente.csv",
 }
@@ -97,6 +102,13 @@ def encabezado_modulo(modulo) -> None:
     st.markdown(f"#### {modulo.letra} · {modulo.titulo}")
     st.caption(f"{modulo.pregunta}  ·  Analogía: {extra['analogia']}  ·  Decide: {extra['decide']}")
     st.info(modulo.veredicto)
+
+
+ALTURAS_PIEZA = {"resorte": 560, "galton": 620, "tamiz": 660, "riel": 560}
+
+
+def pieza(nombre: str) -> None:
+    componentes.html(html_pieza(diag, nombre, tema), height=ALTURAS_PIEZA[nombre], scrolling=False)
 
 
 def fichas_extra(letra: str) -> None:
@@ -175,6 +187,7 @@ with derecha:
                "Un retador lo reemplaza solo si baja el error promedio al menos 5% y gana en al menos 70% de las ventanas.")
 mostrar(graficos.backtest_ultima_ventana(diag))
 mostrar(graficos.backtest_por_ventana(diag))
+pieza("riel")
 ficha("backtest", diag)
 for clave, nombre in [("naive", "Naive"), ("seasonal_naive", "Seasonal naive"), ("ets", "ETS"), ("arima", "ARIMA"), ("croston", "Croston SBA")]:
     if nombre in set(r.tabla.modelo) or nombre in diag.descartados:
@@ -220,6 +233,7 @@ with pestanas[1]:
     c2.metric("φ (resorte)", f"{b['phi']:.3f}")
     c3.metric("Vida media del shock", "∞" if b["vida_media"] == float("inf") else f"{b['vida_media']:.1f} per.")
     c4.metric("Hurst", f"{b['hurst']:.2f}")
+    pieza("resorte")
     tabla_pruebas(m["B"])
     mostrar(graficos.medias_moviles(diag))
     izquierda, derecha = st.columns([2, 3])
@@ -237,6 +251,7 @@ with pestanas[2]:
     aic = m["C"].metricas["tabla_aic"]
     if aic:
         st.markdown("**Ajuste por AIC (menor es mejor):** " + " · ".join(f"{k} {v:,.0f}" for k, v in sorted(aic.items(), key=lambda kv: kv[1])))
+    pieza("galton")
     mostrar(graficos.distribucion(diag))
     izquierda, derecha = st.columns([3, 2])
     with izquierda:
@@ -250,6 +265,7 @@ with pestanas[3]:
     encabezado_modulo(m["D"])
     tabla_pruebas(m["D"])
     mostrar(graficos.correlogramas(diag))
+    pieza("tamiz")
     mostrar(graficos.descomposicion(diag))
     mostrar(graficos.periodograma(diag))
     mostrar(graficos.volatilidad(diag))
@@ -285,3 +301,69 @@ with pestanas[5]:
 st.divider()
 st.caption("Fuera de alcance a propósito: el módulo E (variables exógenas y causalidad) necesita más de una serie; "
            "los modelos 01-10 quedan como notebooks de referencia en el repo. Figura construida con el kit de Anatomy (MIT).")
+
+# ── Atlas: 30 modelos por dominio de aplicación ─────────────────────────────
+st.divider()
+st.header("Atlas · 30 modelos por dominio")
+st.markdown("La misma batería de la spec v5 corre sobre una serie de referencia por dominio. El contraste dice por qué "
+            "el IPC, con inercia casi total, pide ARIMA; el tipo de cambio y el cobre caminan al azar y ningún modelo le gana al Naive; "
+            "el consumo con campañas pide ETS estacional y el repuesto pide Croston, "
+            "y cada dominio trae los modelos de la Guía Maestra (Física, Quant, Data Science y Fundamentos) que lo explican.")
+verificar_datos(CARPETA / "datos")
+diagnosticos_atlas = {nombre: diagnostico_cacheado((CARPETA / "datos" / archivo).read_bytes(), "fecha", "valor")
+                      for _, nombre, archivo in series_del_atlas()}
+st.markdown("**Contraste entre dominios** · una fila por serie, columnas en el orden de los módulos B → C → D → G → backtest")
+st.dataframe(tabla_contraste(diagnosticos_atlas), hide_index=True, width="stretch")
+st.caption("Caso ADF/KPSS: 1 estacionaria · 2 raíz unitaria · 3 tendencia determinística · 4 contradicción. "
+           "Quiebre: fecha del sup-F de Andrews si supera el crítico al 5 %. Las series 'sintético' son simuladas con semilla fija; "
+           "las 'BCRP' son reales y públicas.")
+
+
+def ficha_atlas(codigo: str, modelo: dict, diag_dominio) -> None:
+    with st.expander(f"{codigo} · {modelo['titulo']}  ·  {modelo['familia']}  ·  {ESTADO_UNIVARIADA[modelo['univariada']]}"):
+        enlace = enlace_repo(modelo)
+        repo_txt = f"[{modelo['repo'][0]}/{modelo['repo'][1]}]({enlace})" if enlace else "sin módulo en los repos todavía"
+        st.caption(f"Estructura: *{modelo['estructura']}* — {ESTRUCTURAS.get(modelo['estructura'], '')}  ·  Repo: {repo_txt}")
+        if modelo["necesita"]:
+            st.markdown(f"**Qué necesita.** {modelo['necesita']}")
+        st.markdown(f"**De dónde viene.** {modelo['origen']}")
+        nace, supply = st.columns(2)
+        nace.markdown(f"**🌱 Dónde nace**\n\n{modelo['nace']}")
+        supply.markdown(f"**📦 Dónde se aplica en supply**\n\n{modelo['supply']}")
+        st.markdown(f"**La intuición.** {modelo['intuicion']}")
+        for latex, explicacion in modelo["formulas"]:
+            st.latex(latex)
+            if explicacion:
+                st.caption(explicacion)
+        if modelo["en_app"] and diag_dominio is not None:
+            vivas = formula_viva(modelo["en_app"], diag_dominio)
+            if vivas:
+                st.markdown("**Con la serie de este dominio**")
+                for latex in vivas:
+                    st.latex(latex)
+        st.markdown(f"**Cómo leerlo.** {modelo['como_leer']}")
+        izquierda, derecha = st.columns(2)
+        izquierda.markdown("**Asociaciones**\n" + "\n".join(f"- {x}" for x in modelo["asociaciones"]))
+        derecha.markdown("**Dónde falla**\n" + "\n".join(f"- {x}" for x in modelo["donde_falla"]))
+        st.markdown("**Casos curiosos con la misma estructura:** " + " · ".join(modelo["casos"]))
+
+
+pestanas_atlas = st.tabs([f"{d['icono']} {d['nombre']}" for d in DOMINIOS.values()])
+for pestana, (clave_dominio, dominio) in zip(pestanas_atlas, DOMINIOS.items()):
+    with pestana:
+        st.markdown(f"**La pregunta de supply.** {dominio['pregunta']}")
+        nombres = list(dominio["series"])
+        columnas_series = st.columns(len(nombres))
+        for columna, nombre in zip(columnas_series, nombres):
+            with columna:
+                d_ref = diagnosticos_atlas[nombre]
+                st.markdown(f"**{nombre}**")
+                mostrar(graficos.serie_anotada(d_ref))
+                st.caption(d_ref.recomendacion)
+        diag_dominio = diagnosticos_atlas[nombres[0]]
+        for codigo, modelo in modelos_del_dominio(clave_dominio):
+            ficha_atlas(codigo, modelo, diag_dominio)
+
+st.caption("Repos: physics-supply-portfolio, quant-supply-portfolio y datascience-supply-portfolio. En el repo de Data Science, "
+           "las carpetas 05 a 09 no coinciden con DS-05..09 de la Guía (Shapley, Bayesian Optimization, Semi-Supervised, "
+           "Autoencoder, Multi-Armed Bandit): cada ficha dice cuál usar. Fundamentos (FND) no tiene repo propio.")
