@@ -17,7 +17,7 @@ sys.path.insert(0, str(CARPETA))
 from diagnostico import SerieInvalidaError, diagnosticar, limpiar_serie  # noqa: E402
 from diagnostico import graficos  # noqa: E402
 from diagnostico.figura import html_figura  # noqa: E402
-from diagnostico.textos import FICHAS, FICHAS_MODULO, PRINCIPIO  # noqa: E402
+from diagnostico.textos import ESTRUCTURAS, FICHAS, FICHAS_MODULO, PRINCIPIO, evaluar_tabla, formula_viva  # noqa: E402
 
 DATASETS = {
     "PBI mensual · BCRP (real)": "bcrp_pbi_mensual.csv",
@@ -47,14 +47,37 @@ def mostrar(figura) -> None:
         graficos.cerrar(figura)
 
 
-def ficha(clave: str) -> None:
+def ficha(clave: str, diag) -> None:
+    """Ficha completa en el formato de la Guía Maestra, con la fórmula evaluada con los números de la serie."""
     f = FICHAS[clave]
-    with st.expander(f"📖 {f['titulo']}: qué pregunta, analogía y dónde falla"):
-        st.markdown(f"**Qué pregunta.** {f['pregunta']}")
-        st.markdown(f"**Analogía.** {f['analogia']}")
+    with st.expander(f"📖 {f['titulo']} · origen, doble analogía, fórmulas y tus números"):
+        etiquetas = " · ".join(f["guia"]) + f" · estructura: *{f['estructura']}*"
+        st.caption(f"Guía Maestra: {etiquetas} — {ESTRUCTURAS.get(f['estructura'], '')}")
+        st.markdown(f"**La pregunta.** {f['pregunta']}")
+        st.markdown(f"**De dónde viene.** {f['origen']}")
+        nace, supply = st.columns(2)
+        nace.markdown(f"**🌱 Dónde nace**\n\n{f['nace']}")
+        supply.markdown(f"**📦 Dónde se aplica en supply**\n\n{f['supply']}")
+        st.markdown(f"**La intuición.** {f['intuicion']}")
+        st.markdown("**Fórmulas**")
+        for latex, explicacion in f["formulas"]:
+            st.latex(latex)
+            if explicacion:
+                st.caption(explicacion)
+        st.caption(f"Leyenda: {f['leyenda']}")
+        vivas = formula_viva(clave, diag)
+        if vivas:
+            st.markdown("**Con tus números**")
+            for latex in vivas:
+                st.latex(latex)
         st.markdown(f"**Cómo leerlo.** {f['como_leer']}")
-        st.markdown(f"**Se conecta con.** {f['asociaciones']}")
-        st.markdown(f"**Dónde falla.** {f['donde_falla']}")
+        if f.get("ejemplo"):
+            st.markdown(f"**Ejemplo a mano.** {f['ejemplo']}")
+        izquierda, derecha = st.columns(2)
+        izquierda.markdown("**Asociaciones**\n" + "\n".join(f"- {x}" for x in f["asociaciones"]))
+        derecha.markdown("**Dónde falla**\n" + "\n".join(f"- {x}" for x in f["donde_falla"]))
+        if f.get("casos"):
+            st.markdown("**Casos curiosos con la misma estructura:** " + " · ".join(f["casos"]))
 
 
 def tabla_pruebas(modulo) -> None:
@@ -64,9 +87,9 @@ def tabla_pruebas(modulo) -> None:
               "Estadístico": None if p.estadistico is None else round(p.estadistico, 3),
               "p-valor": None if p.p_valor is None else round(p.p_valor, 4),
               "Lectura": p.conclusion} for p in modulo.pruebas]
-    st.dataframe(pd.DataFrame(filas), hide_index=True, use_container_width=True)
+    st.dataframe(pd.DataFrame(filas), hide_index=True, width="stretch")
     for prueba in modulo.pruebas:
-        ficha(prueba.clave_texto)
+        ficha(prueba.clave_texto, diag)
 
 
 def encabezado_modulo(modulo) -> None:
@@ -74,6 +97,11 @@ def encabezado_modulo(modulo) -> None:
     st.markdown(f"#### {modulo.letra} · {modulo.titulo}")
     st.caption(f"{modulo.pregunta}  ·  Analogía: {extra['analogia']}  ·  Decide: {extra['decide']}")
     st.info(modulo.veredicto)
+
+
+def fichas_extra(letra: str) -> None:
+    for clave in FICHAS_MODULO[letra]["claves"]:
+        ficha(clave, diag)
 
 
 # ── Barra lateral: elegir la serie ───────────────────────────────────────────
@@ -142,10 +170,27 @@ with izquierda:
 with derecha:
     r = diag.resultado_backtest
     st.markdown(f"**Lo que dijo la evidencia** · {r.tabla.ventanas.iloc[0]} ventanas de origen móvil · métrica {r.metrica}")
-    st.dataframe(r.tabla.drop(columns="ventanas").round(3), hide_index=True, use_container_width=True)
+    st.dataframe(r.tabla.drop(columns="ventanas").round(3), hide_index=True, width="stretch")
     st.caption(f"{r.metrica} < 1: mejor que el ingenuo dentro de muestra. Baseline de referencia: {r.baseline}. "
                "Un retador lo reemplaza solo si baja el error promedio al menos 5% y gana en al menos 70% de las ventanas.")
 mostrar(graficos.backtest_ultima_ventana(diag))
+mostrar(graficos.backtest_por_ventana(diag))
+ficha("backtest", diag)
+for clave, nombre in [("naive", "Naive"), ("seasonal_naive", "Seasonal naive"), ("ets", "ETS"), ("arima", "ARIMA"), ("croston", "Croston SBA")]:
+    if nombre in set(r.tabla.modelo) or nombre in diag.descartados:
+        ficha(clave, diag)
+
+# ── Tabla Maestra completa ──────────────────────────────────────────────────
+st.subheader("Tabla Maestra EDA → modelo (spec v5), evaluada sobre tu serie")
+ESTADOS = {"backtest": "compite en el backtest", "receta": "se recomienda, no se entrena aquí", "fuera": "necesita más datos"}
+filas_tabla = evaluar_tabla(diag)
+st.dataframe(pd.DataFrame([{
+    "": "🟢" if fila["activa"] else ("⚪" if fila["activa"] is None else "·"),
+    "Fila": fila["id"], "Condición": fila["condicion"], "Modelo": fila["modelo"],
+    "En esta app": ESTADOS[fila["estado"]], "Nota": fila["nota"]} for fila in filas_tabla]),
+    hide_index=True, width="stretch", height=420)
+st.caption("🟢 la condición se cumple en tu serie · · no se cumple · ⚪ no evaluable con una sola serie o se evalúa sobre residuos. "
+           "Si varias filas se activan, prevalece la más restrictiva (spec v5).")
 
 # ── Los seis módulos ────────────────────────────────────────────────────────
 st.subheader("El diagnóstico completo")
@@ -161,11 +206,28 @@ with pestanas[0]:
     c3.metric("% ceros", f"{a['pct_ceros']:.0%}")
     c4.metric("Asimetría / curtosis", f"{a['asimetria']:.2f} / {a['curtosis']:.1f}")
     st.caption(f"Media {a['media']:,.2f} vs mediana {a['mediana']:,.2f}: si la media está muy por encima, hay picos que tiran la cola derecha.")
+    pct = {k: a[k] for k in ("p5", "p50", "p75", "p90", "p95", "p99")}
+    st.dataframe(pd.DataFrame([pct]).round(2), hide_index=True, width="stretch")
     mostrar(graficos.serie_anotada(diag))
+    mostrar(graficos.grafico_estacional(diag))
+    fichas_extra("A")
 
 with pestanas[1]:
     encabezado_modulo(m["B"])
+    b = m["B"].metricas
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Caso ADF × KPSS", b["caso"].replace("_", " "))
+    c2.metric("φ (resorte)", f"{b['phi']:.3f}")
+    c3.metric("Vida media del shock", "∞" if b["vida_media"] == float("inf") else f"{b['vida_media']:.1f} per.")
+    c4.metric("Hurst", f"{b['hurst']:.2f}")
     tabla_pruebas(m["B"])
+    mostrar(graficos.medias_moviles(diag))
+    izquierda, derecha = st.columns([2, 3])
+    with izquierda:
+        mostrar(graficos.hurst_loglog(diag))
+    with derecha:
+        mostrar(graficos.curva_qlr(diag))
+    fichas_extra("B")
     st.caption(f"Módulos relacionados: {ENLACES_MODULOS['06']} (Hurst a fondo), {ENLACES_MODULOS['08']} (correa entre dos series), "
                f"{ENLACES_MODULOS['03']} (regímenes que van y vuelven).")
 
@@ -176,6 +238,12 @@ with pestanas[2]:
     if aic:
         st.markdown("**Ajuste por AIC (menor es mejor):** " + " · ".join(f"{k} {v:,.0f}" for k, v in sorted(aic.items(), key=lambda kv: kv[1])))
     mostrar(graficos.distribucion(diag))
+    izquierda, derecha = st.columns([3, 2])
+    with izquierda:
+        mostrar(graficos.stock_seguridad(diag))
+    with derecha:
+        mostrar(graficos.cola_gpd(diag))
+    fichas_extra("C")
     st.caption(f"Cuando la cola manda, el módulo {ENLACES_MODULOS['07']} dimensiona el stock al 99% con EVT.")
 
 with pestanas[3]:
@@ -183,6 +251,9 @@ with pestanas[3]:
     tabla_pruebas(m["D"])
     mostrar(graficos.correlogramas(diag))
     mostrar(graficos.descomposicion(diag))
+    mostrar(graficos.periodograma(diag))
+    mostrar(graficos.volatilidad(diag))
+    fichas_extra("D")
     st.caption(f"Si el ARCH rechaza, el σ del stock de seguridad debería ser condicional: {ENLACES_MODULOS['04']} y {ENLACES_MODULOS['05']}.")
 
 with pestanas[4]:
@@ -192,9 +263,12 @@ with pestanas[4]:
         st.dataframe(pd.DataFrame({"fecha": f["fechas_outlier"],
                                    "valor": diag.serie.valores.loc[f["fechas_outlier"]].round(2).to_numpy(),
                                    "z robusto": f["z_modificado"].loc[f["fechas_outlier"]].round(2).to_numpy()}),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
     st.markdown("**Qué hacer con cada uno:** error de dato → imputar con la mediana local y registrarlo · "
                 "evento conocido (promo, quiebre de stock) → mantener y agregar una dummy · desconocido → preguntar a comercial antes de tocarlo.")
+    st.caption("No corre en esta app: Isolation Forest (necesita varias variables), dip test de Hartigan y HMM de regímenes "
+               "(la bimodalidad se ve en el histograma del módulo C; el HMM está en 03_HMM_Regime_Switching).")
+    fichas_extra("F")
 
 with pestanas[5]:
     encabezado_modulo(m["G"])
@@ -206,6 +280,7 @@ with pestanas[5]:
         st.metric("ADI", f"{g['adi']:.2f}", help="Promedio de períodos entre una demanda y la siguiente. 1 = vende todos los períodos.")
         st.metric("CV²", f"{g['cv2']:.2f}", help="Variabilidad del tamaño de cada pedido, al cuadrado.")
         st.markdown("Smooth → ETS/ARIMA · Erratic → modelos robustos y más SS · Intermittent → Croston · Lumpy → TSB/IMAPA y revisar si conviene tener stock.")
+    fichas_extra("G")
 
 st.divider()
 st.caption("Fuera de alcance a propósito: el módulo E (variables exógenas y causalidad) necesita más de una serie; "

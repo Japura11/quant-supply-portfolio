@@ -12,6 +12,7 @@ import pandas as pd
 from arch.unitroot import PhillipsPerron
 from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
 from statsmodels.tsa.seasonal import STL
+from scipy.signal import periodogram
 from statsmodels.tsa.stattools import acf, adfuller, kpss, pacf
 
 from . import config
@@ -20,6 +21,11 @@ from .resultado import Prueba, ResultadoModulo
 
 def exponente_hurst(valores: np.ndarray) -> float:
     """Hurst por rango reescalado (R/S) sobre los incrementos de la serie."""
+    return curva_hurst(valores)[0]
+
+
+def curva_hurst(valores: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
+    """Devuelve (H, log n, log R/S): los puntos del gráfico log-log cuya pendiente es H."""
     incrementos = np.diff(valores)
     n = len(incrementos)
     tamanos = np.unique(np.floor(np.logspace(np.log10(8), np.log10(n // 2), 12)).astype(int))
@@ -38,12 +44,17 @@ def exponente_hurst(valores: np.ndarray) -> float:
         log_tamano.append(np.log(tamano))
         log_rs.append(np.log(np.mean(rango[validos] / desviacion[validos])))
     if len(log_tamano) < 3:
-        return float("nan")
+        return float("nan"), np.array(log_tamano), np.array(log_rs)
     pendiente, _ = np.polyfit(log_tamano, log_rs, 1)
-    return float(pendiente)
+    return float(pendiente), np.array(log_tamano), np.array(log_rs)
 
 
 def quiebre_sup_f(valores: np.ndarray, con_tendencia: bool = True) -> tuple[float, int]:
+    sup_f, posicion, _ = curva_sup_f(valores, con_tendencia)
+    return sup_f, posicion
+
+
+def curva_sup_f(valores: np.ndarray, con_tendencia: bool = True) -> tuple[float, int, np.ndarray]:
     """QLR / sup-F para un salto de nivel en punto desconocido (Andrews 1993, 15% trimming).
 
     Modelo base y = a + b·t (la tendencia no cuenta como quiebre; sin tendencia si
@@ -60,6 +71,7 @@ def quiebre_sup_f(valores: np.ndarray, con_tendencia: bool = True) -> tuple[floa
     residuo_base = valores - base @ np.linalg.lstsq(base, valores, rcond=None)[0]
     suma_cuadrados_base = float(residuo_base @ residuo_base)
     mejor_f, mejor_posicion = 0.0, inicio
+    curva = np.full(n, np.nan)  # F de cada fecha candidata: el gráfico del QLR es esta curva
     for posicion in range(inicio, fin):
         con_salto = np.column_stack([base, (tiempo >= posicion).astype(float)])
         residuo = valores - con_salto @ np.linalg.lstsq(con_salto, valores, rcond=None)[0]
@@ -67,23 +79,28 @@ def quiebre_sup_f(valores: np.ndarray, con_tendencia: bool = True) -> tuple[floa
         if suma_cuadrados <= 0:
             continue
         estadistico_f = (suma_cuadrados_base - suma_cuadrados) / (suma_cuadrados / (n - base.shape[1] - 1))
+        curva[posicion] = estadistico_f
         if estadistico_f > mejor_f:
             mejor_f, mejor_posicion = float(estadistico_f), posicion
-    return mejor_f, mejor_posicion
+    return mejor_f, mejor_posicion, curva
 
 
 def modulo_b_estacionariedad(valores: pd.Series, componente_estacional: pd.Series | None) -> ResultadoModulo:
     datos = valores.to_numpy()
     pruebas: list[Prueba] = []
 
-    adf_estadistico, p_adf, *_ = adfuller(datos, autolag="AIC")
+    adf_estadistico, p_adf, criticos_adf, registro_adf = adfuller(datos, autolag="AIC", regresults=True)
+    # γ = coeficiente de y(t-1) en Δy(t) = α + γ·y(t-1) + Σ δ·Δy(t-i) + ε. φ = 1 + γ es el "resorte" de Hooke.
+    gamma_adf = float(registro_adf.resols.params[0])
+    phi = 1 + gamma_adf
+    vida_media = float(np.log(0.5) / np.log(phi)) if 0 < phi < 1 else float("inf")
     pruebas.append(Prueba("ADF", float(adf_estadistico), float(p_adf),
                           "Rechaza raíz unitaria → estacionaria" if p_adf < config.ALFA else "No rechaza raíz unitaria → posible no estacionaria",
                           "adf"))
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # KPSS avisa cuando el p-valor cae fuera de su tabla (se recorta a 0.01/0.10)
-        kpss_estadistico, p_kpss, *_ = kpss(datos, regression="c", nlags="auto")
+        kpss_estadistico, p_kpss, lags_kpss, criticos_kpss = kpss(datos, regression="c", nlags="auto")
     pruebas.append(Prueba("KPSS", float(kpss_estadistico), float(p_kpss),
                           "Rechaza estacionariedad" if p_kpss < config.ALFA else "No rechaza estacionariedad", "kpss"))
 
@@ -91,7 +108,7 @@ def modulo_b_estacionariedad(valores: pd.Series, componente_estacional: pd.Serie
     pruebas.append(Prueba("Phillips-Perron", float(pp.stat), float(pp.pvalue),
                           "Rechaza raíz unitaria" if pp.pvalue < config.ALFA else "No rechaza raíz unitaria", "phillips_perron"))
 
-    hurst = exponente_hurst(datos)
+    hurst, log_tamano_hurst, log_rs_hurst = curva_hurst(datos)
     pruebas.append(Prueba("Hurst (R/S)", hurst, None,
                           "Persistente: los shocks duran" if hurst > config.HURST_PERSISTENTE
                           else "Revierte a la media: los shocks se disipan" if hurst < config.HURST_REVERSION
@@ -107,7 +124,7 @@ def modulo_b_estacionariedad(valores: pd.Series, componente_estacional: pd.Serie
     # Calibrado: 3% de falsos positivos en 60 paseos aleatorios con el crítico del 5%.
     sin_estacionalidad = datos - componente_estacional.to_numpy() if componente_estacional is not None else datos
     base_quiebre = np.diff(sin_estacionalidad) if diferenciaciones == 1 else sin_estacionalidad
-    sup_f, posicion_quiebre = quiebre_sup_f(base_quiebre, con_tendencia=diferenciaciones == 0)
+    sup_f, posicion_quiebre, curva_f = curva_sup_f(base_quiebre, con_tendencia=diferenciaciones == 0)
     hay_quiebre = sup_f > config.QLR_VALOR_CRITICO_5PCT
     fecha_quiebre = valores.index[posicion_quiebre + diferenciaciones]
     que_cambia = "la tasa de crecimiento" if diferenciaciones == 1 else "el nivel"
@@ -129,7 +146,14 @@ def modulo_b_estacionariedad(valores: pd.Series, componente_estacional: pd.Serie
         pregunta="¿La serie tiene un centro estable o deriva? ¿Cambió de comportamiento en algún momento?",
         metricas=dict(caso=caso, d=diferenciaciones, hurst=hurst, hay_quiebre=hay_quiebre,
                       fecha_quiebre=fecha_quiebre if hay_quiebre else None, sup_f=sup_f,
-                      p_adf=float(p_adf), p_kpss=float(p_kpss)),
+                      p_adf=float(p_adf), p_kpss=float(p_kpss),
+                      adf_estadistico=float(adf_estadistico), criticos_adf=dict(criticos_adf), lags_adf=int(registro_adf.usedlag),
+                      gamma_adf=gamma_adf, phi=phi, vida_media=vida_media,
+                      kpss_estadistico=float(kpss_estadistico), criticos_kpss=dict(criticos_kpss), lags_kpss=int(lags_kpss),
+                      pp_estadistico=float(pp.stat), p_pp=float(pp.pvalue),
+                      log_tamano_hurst=log_tamano_hurst, log_rs_hurst=log_rs_hurst,
+                      curva_f=pd.Series(curva_f, index=valores.index[diferenciaciones:]),
+                      quiebre_sobre_diferencias=diferenciaciones == 1),
         pruebas=pruebas, veredicto=veredicto,
     )
 
@@ -159,12 +183,21 @@ def modulo_d_estructura(valores: pd.Series, periodo: int, componentes: pd.DataFr
     pruebas: list[Prueba] = []
     ljung_box = acorr_ljungbox(datos, lags=[min(config.LAGS_LJUNG_BOX, n // 4)], return_df=True)
     p_ljung_box = float(ljung_box["lb_pvalue"].iloc[0])
+    estadistico_ljung_box, lags_ljung_box = float(ljung_box["lb_stat"].iloc[0]), int(ljung_box.index[0])
     pruebas.append(Prueba("Ljung-Box", float(ljung_box["lb_stat"].iloc[0]), p_ljung_box,
                           "Hay memoria: el pasado ayuda a predecir" if p_ljung_box < config.ALFA else "Parece ruido blanco: el pasado no ayuda",
                           "ljung_box"))
 
     base_arch = componentes["residuo"].to_numpy() if componentes is not None else np.diff(datos)
-    arch_lm, p_arch, *_ = het_arch(base_arch, nlags=min(4, len(base_arch) // 10))
+    lags_arch = min(4, len(base_arch) // 10)
+    arch_lm, p_arch, *_ = het_arch(base_arch, nlags=lags_arch)
+    acf_cuadrados = acf((base_arch - base_arch.mean()) ** 2, nlags=min(12, len(base_arch) // 4), fft=True)
+
+    # Periodograma (Schuster/Fourier) sobre la serie sin tendencia: dónde está la energía por frecuencia
+    sin_tendencia = componentes["observado"].to_numpy() - componentes["tendencia"].to_numpy() if componentes is not None else np.diff(datos)
+    frecuencias, potencia = periodogram(sin_tendencia, detrend="constant")
+    orden = np.argsort(potencia[1:])[::-1][:3] + 1
+    picos_periodograma = [(float(1 / frecuencias[i]), float(potencia[i] / potencia[1:].sum())) for i in orden if frecuencias[i] > 0]
     pruebas.append(Prueba("ARCH (Engle)", float(arch_lm), float(p_arch),
                           "Volatilidad en clusters: SS dinámico (GARCH)" if p_arch < config.ALFA else "Varianza estable en el tiempo",
                           "arch"))
@@ -191,6 +224,10 @@ def modulo_d_estructura(valores: pd.Series, periodo: int, componentes: pd.DataFr
         pregunta="¿Cuánta memoria tiene la serie, se repite cada ciclo y su variabilidad es constante?",
         metricas=dict(acf=valores_acf, pacf=valores_pacf, banda=banda, pico_estacional=pico_estacional,
                       fuerza_estacional=fuerza_estacional, fuerza_tendencia=fuerza_tendencia,
-                      p_ljung_box=p_ljung_box, p_arch=float(p_arch), componentes=componentes),
+                      p_ljung_box=p_ljung_box, p_arch=float(p_arch), componentes=componentes,
+                      estadistico_ljung_box=estadistico_ljung_box, lags_ljung_box=lags_ljung_box,
+                      arch_lm=float(arch_lm), lags_arch=lags_arch, acf_cuadrados=acf_cuadrados,
+                      base_arch=pd.Series(base_arch, index=valores.index[-len(base_arch):]),
+                      frecuencias=frecuencias, potencia=potencia, picos_periodograma=picos_periodograma),
         pruebas=pruebas, veredicto=veredicto,
     )

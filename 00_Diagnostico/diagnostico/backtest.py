@@ -88,6 +88,9 @@ class ResultadoBacktest:
     ganador: str               # mejor modelo que supera al baseline, o el baseline
     pronosticos_ultima_ventana: dict[str, np.ndarray]
     real_ultima_ventana: np.ndarray
+    por_ventana: pd.DataFrame | None = None   # error escalado de cada modelo en cada ventana (filas = ventanas)
+    cortes: list | None = None                # índice donde empieza cada ventana de prueba
+    escalas: list | None = None               # denominador MASE/RMSSE de cada ventana
 
 
 def _escala(entrenamiento: np.ndarray, desfase: int, cuadratica: bool) -> float:
@@ -128,10 +131,13 @@ def correr_backtest(valores: pd.Series, horizonte: int, periodo: int,
     escalados = {nombre: [] for nombre in modelos}
     pronosticos_finales: dict[str, np.ndarray] = {}
     real_final = np.array([])
+    cortes, escalas = [], []
     for k in range(ventanas, 0, -1):
         corte = n - k * horizonte
         entrenamiento, prueba = datos[:corte], datos[corte: corte + horizonte]
         escala = _escala(entrenamiento, desfase, cuadratica)
+        cortes.append(corte)
+        escalas.append(escala)
         for nombre, modelo in modelos.items():
             pronostico = np.asarray(modelo(entrenamiento, len(prueba), periodo), dtype=float)
             error = prueba - pronostico
@@ -166,4 +172,6 @@ def correr_backtest(valores: pd.Series, horizonte: int, periodo: int,
         gana_seguido = mejor.ventanas_ganadas_pct >= config.PCT_VENTANAS_GANADAS
         if baja_el_error and gana_seguido:
             ganador = str(mejor.modelo)
-    return ResultadoBacktest(tabla, metrica, baseline, ganador, pronosticos_finales, real_final)
+    por_ventana = pd.DataFrame(escalados, index=pd.RangeIndex(1, ventanas + 1, name="ventana"))
+    return ResultadoBacktest(tabla, metrica, baseline, ganador, pronosticos_finales, real_final,
+                             por_ventana=por_ventana, cortes=cortes, escalas=escalas)

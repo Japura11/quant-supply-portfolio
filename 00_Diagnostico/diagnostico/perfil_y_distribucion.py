@@ -61,6 +61,28 @@ def _mejor_distribucion_por_aic(valores_positivos: np.ndarray) -> tuple[str, dic
     return ganadora, tabla_aic
 
 
+def cola_gpd(datos: np.ndarray, cuantil_umbral: float = 0.90, nivel: float = 0.99) -> dict | None:
+    """Picos sobre umbral (Pickands 1975): ajusta una Pareto generalizada a los excesos sobre el p90.
+
+    Devuelve ξ (forma de la cola), β (escala), el umbral u y el cuantil al `nivel` por la fórmula POT:
+    q = u + β/ξ·[((1-nivel)/(k/n))^(-ξ) - 1]. Con menos de 15 excesos no hay cola que ajustar.
+    """
+    umbral = float(np.quantile(datos, cuantil_umbral))
+    excesos = datos[datos > umbral] - umbral
+    if len(excesos) < 15:
+        return None
+    xi, _, beta = stats.genpareto.fit(excesos, floc=0)
+    proporcion = len(excesos) / len(datos)
+    if abs(xi) < 1e-6:
+        cuantil = umbral + beta * np.log(proporcion / (1 - nivel))
+    else:
+        cuantil = umbral + beta / xi * (((1 - nivel) / proporcion) ** (-xi) - 1)
+    return dict(xi=float(xi), beta=float(beta), umbral=umbral, n_excesos=int(len(excesos)),
+                proporcion=float(proporcion), nivel=nivel, cuantil=float(cuantil),
+                cuantil_normal=float(np.mean(datos) + stats.norm.ppf(nivel) * np.std(datos, ddof=1)),
+                excesos=np.sort(excesos))
+
+
 def modulo_c_distribucion(valores: pd.Series, metricas_a: dict) -> ResultadoModulo:
     datos = valores.to_numpy()
     pruebas: list[Prueba] = []
@@ -92,6 +114,9 @@ def modulo_c_distribucion(valores: pd.Series, metricas_a: dict) -> ResultadoModu
     z = float(stats.norm.ppf(nivel))
     ss_normal = z * metricas_a["desviacion"]
     ss_empirico = float(np.percentile(datos, nivel * 100) - np.median(datos))
+    # Spec v5 C: SS cuantílico = Q90 − Q50 (sin suponer forma) y SS de cola por GPD cuando la curtosis > 5
+    ss_cuantil_90 = float(np.percentile(datos, 90) - np.median(datos))
+    gpd = cola_gpd(datos)
 
     if metricas_a["pct_ceros"] > config.PCT_CEROS_INTERMITENTE:
         veredicto = "Demanda intermitente: el stock de seguridad se calcula con la familia Croston/TSB, no con z·σ."
@@ -112,7 +137,10 @@ def modulo_c_distribucion(valores: pd.Series, metricas_a: dict) -> ResultadoModu
         pregunta="¿La demanda se comporta como una campana? Define cómo calcular el stock de seguridad.",
         metricas=dict(distribucion_ganadora=distribucion_ganadora, tabla_aic=tabla_aic,
                       normal_aceptada=normal_aceptada, ss_normal=ss_normal, ss_empirico=ss_empirico,
-                      nivel_servicio=nivel),
+                      nivel_servicio=nivel, z=z, desviacion=float(metricas_a["desviacion"]),
+                      shapiro_w=float(w), anderson_a2=float(anderson.statistic), anderson_critico_5=critico_5,
+                      jb=float(jb), asimetria=float(asimetria), curtosis=float(curtosis),
+                      ss_cuantil_90=ss_cuantil_90, gpd=gpd),
         pruebas=pruebas, veredicto=veredicto,
     )
 
