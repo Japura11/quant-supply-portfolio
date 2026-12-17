@@ -1,0 +1,371 @@
+{
+ "id": "FND-03",
+ "nombre": "Shannon · entropía",
+ "origen": "entropía discreta Miller-Madow en numpy",
+ "pregunta": "¿Cuánto ayuda saber cómo se movió el período anterior para anticipar el siguiente?",
+ "celdas": [
+  {
+   "metodo": "FND-03",
+   "dataset": "pbi_mensual",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 3.9% la incertidumbre del siguiente (MI = 0.078 bits, p = 0.004).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 3.9,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.933,
+    "Información mutua MM (bits)": 0.078,
+    "p-valor (500 permutaciones)": 0.004,
+    "Transiciones analizadas": 199
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      20.0,
+      20.0,
+      22.0,
+      38.0
+     ],
+     [
+      8.0,
+      26.0,
+      30.0,
+      36.0
+     ],
+     [
+      28.6,
+      34.7,
+      22.4,
+      14.3
+     ],
+     [
+      44.0,
+      18.0,
+      26.0,
+      12.0
+     ]
+    ],
+    "entropia_bits": 2.0108,
+    "entropia_condicional_bits": 1.9329,
+    "mi_mm_bits": 0.078,
+    "mi_plugin_bits": 0.1106,
+    "ayuda_pct": 3.88,
+    "p_permutacion": 0.004
+   },
+   "avisos": [],
+   "grafico": "FND-03__pbi_mensual.png",
+   "segundos": 0.52
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "produccion_manufacturera",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 1.5% la incertidumbre del siguiente (MI = 0.031 bits, p = 0.046).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 1.5,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.98,
+    "Información mutua MM (bits)": 0.0309,
+    "p-valor (500 permutaciones)": 0.0459,
+    "Transiciones analizadas": 199
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      20.0,
+      22.0,
+      20.0,
+      38.0
+     ],
+     [
+      24.0,
+      16.0,
+      36.0,
+      24.0
+     ],
+     [
+      22.0,
+      34.0,
+      30.0,
+      14.0
+     ],
+     [
+      34.7,
+      26.5,
+      14.3,
+      24.5
+     ]
+    ],
+    "entropia_bits": 2.0108,
+    "entropia_condicional_bits": 1.9799,
+    "mi_mm_bits": 0.0309,
+    "mi_plugin_bits": 0.0636,
+    "ayuda_pct": 1.54,
+    "p_permutacion": 0.0459
+   },
+   "avisos": [],
+   "grafico": "FND-03__produccion_manufacturera.png",
+   "segundos": 0.47
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "tipo_cambio",
+   "estado": "falla",
+   "motivo": "El mes anterior no ayuda a predecir el siguiente más que el azar: reducción de incertidumbre = 0.2% (MI = 0.0045 bits, p = 0.359 en 500 permutaciones).",
+   "segundos": 0.05
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "ipc_lima",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 3.7% la incertidumbre del siguiente (MI = 0.074 bits, p = 0.002).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 3.7,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.936,
+    "Información mutua MM (bits)": 0.0742,
+    "p-valor (500 permutaciones)": 0.002,
+    "Transiciones analizadas": 201
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      33.3,
+      39.2,
+      15.7,
+      11.8
+     ],
+     [
+      18.0,
+      36.0,
+      26.0,
+      20.0
+     ],
+     [
+      20.0,
+      16.0,
+      28.0,
+      36.0
+     ],
+     [
+      30.0,
+      8.0,
+      28.0,
+      34.0
+     ]
+    ],
+    "entropia_bits": 2.0106,
+    "entropia_condicional_bits": 1.9363,
+    "mi_mm_bits": 0.0742,
+    "mi_plugin_bits": 0.1065,
+    "ayuda_pct": 3.69,
+    "p_permutacion": 0.002
+   },
+   "avisos": [],
+   "grafico": "FND-03__ipc_lima.png",
+   "segundos": 0.58
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "tasa_interbancaria",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 15.0% la incertidumbre del siguiente (MI = 0.302 bits, p = 0.002).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 15.0,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.709,
+    "Información mutua MM (bits)": 0.3019,
+    "p-valor (500 permutaciones)": 0.002,
+    "Transiciones analizadas": 201
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      58.8,
+      21.6,
+      9.8,
+      9.8
+     ],
+     [
+      16.0,
+      26.0,
+      46.0,
+      12.0
+     ],
+     [
+      12.0,
+      46.0,
+      28.0,
+      14.0
+     ],
+     [
+      14.0,
+      6.0,
+      16.0,
+      64.0
+     ]
+    ],
+    "entropia_bits": 2.0107,
+    "entropia_condicional_bits": 1.7088,
+    "mi_mm_bits": 0.3019,
+    "mi_plugin_bits": 0.3342,
+    "ayuda_pct": 15.01,
+    "p_permutacion": 0.002
+   },
+   "avisos": [],
+   "grafico": "FND-03__tasa_interbancaria.png",
+   "segundos": 0.47
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "cobre_lme",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 3.3% la incertidumbre del siguiente (MI = 0.066 bits, p = 0.002).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 3.3,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.945,
+    "Información mutua MM (bits)": 0.0661,
+    "p-valor (500 permutaciones)": 0.002,
+    "Transiciones analizadas": 201
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      36.0,
+      22.0,
+      32.0,
+      10.0
+     ],
+     [
+      36.0,
+      22.0,
+      16.0,
+      26.0
+     ],
+     [
+      10.0,
+      38.0,
+      24.0,
+      28.0
+     ],
+     [
+      17.6,
+      17.6,
+      27.5,
+      37.3
+     ]
+    ],
+    "entropia_bits": 2.0107,
+    "entropia_condicional_bits": 1.9446,
+    "mi_mm_bits": 0.0661,
+    "mi_plugin_bits": 0.0984,
+    "ayuda_pct": 3.29,
+    "p_permutacion": 0.002
+   },
+   "avisos": [],
+   "grafico": "FND-03__cobre_lme.png",
+   "segundos": 0.48
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "importaciones_fob",
+   "estado": "funciona",
+   "motivo": "Saber cómo fue el mes anterior reduce 6.0% la incertidumbre del siguiente (MI = 0.121 bits, p = 0.002).",
+   "metricas": {
+    "Ayuda del período anterior (%)": 6.0,
+    "Entropía H(Y) Miller-Madow (bits)": 2.011,
+    "Entropía condicional H(Y|X) (bits)": 1.89,
+    "Información mutua MM (bits)": 0.1207,
+    "p-valor (500 permutaciones)": 0.002,
+    "Transiciones analizadas": 200
+   },
+   "datos": {
+    "etiquetas": [
+     "Baja fuerte",
+     "Baja",
+     "Sube",
+     "Sube fuerte"
+    ],
+    "matriz_transicion_pct": [
+     [
+      10.0,
+      14.0,
+      22.0,
+      54.0
+     ],
+     [
+      14.0,
+      28.0,
+      36.0,
+      22.0
+     ],
+     [
+      36.0,
+      26.0,
+      20.0,
+      18.0
+     ],
+     [
+      38.0,
+      32.0,
+      22.0,
+      8.0
+     ]
+    ],
+    "entropia_bits": 2.0107,
+    "entropia_condicional_bits": 1.8899,
+    "mi_mm_bits": 0.1207,
+    "mi_plugin_bits": 0.1532,
+    "ayuda_pct": 6.01,
+    "p_permutacion": 0.002
+   },
+   "avisos": [],
+   "grafico": "FND-03__importaciones_fob.png",
+   "segundos": 0.49
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "bvl_diario",
+   "estado": "falla",
+   "motivo": "El día anterior no ayuda a predecir el siguiente más que el azar: reducción de incertidumbre = 0.2% (MI = 0.0032 bits, p = 0.084 en 500 permutaciones).",
+   "segundos": 0.07
+  },
+  {
+   "metodo": "FND-03",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "79 datos, pide mínimo 100 para estimar entropía condicional en 4×4 símbolos.",
+   "segundos": 0.0
+  }
+ ]
+}

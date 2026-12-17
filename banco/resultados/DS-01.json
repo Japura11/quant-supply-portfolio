@@ -1,0 +1,71 @@
+{
+ "id": "DS-01",
+ "nombre": "Causal Forest",
+ "origen": "notebook 01_DS01_Causal_Forest",
+ "pregunta": "¿En qué segmento funciona de verdad una intervención (promo o cambio de precio)?",
+ "celdas": [
+  {
+   "metodo": "DS-01",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (201 datos de 'PBI mensual', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (201 datos de 'Producción manufacturera', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (203 datos de 'Tipo de cambio bancario promedio', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (203 datos de 'IPC Lima Metropolitana', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (203 datos de 'Tasa interbancaria promedio en MN', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (203 datos de 'Cotización del cobre LME', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (202 datos de 'Importaciones FOB', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (1478 datos de 'Índice General BVL, diario (CSV)', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-01",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie agregada (79 datos de 'PBI trimestral INEI (CSV)', 0 columnas de tratamiento y 0 controles): Causal Forest exige una variable de intervención y unidades tratadas vs. no tratadas.",
+   "segundos": 0.0
+  }
+ ]
+}

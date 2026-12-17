@@ -1,0 +1,71 @@
+{
+ "id": "PHY-04",
+ "nombre": "Bass · adopción",
+ "origen": "notebook 04_BASS (difusión de innovaciones, curva S acumulada)",
+ "pregunta": "¿Sigue la serie una curva de adopción en S con punto de inflexión y saturación?",
+ "celdas": [
+  {
+   "metodo": "PHY-04",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'indice' (PBI mensual), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 98% de la muestra, ritmo final/pico = 0.96).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'indice' (Producción manufacturera), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 95% de la muestra, ritmo final/pico = 0.97).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'precio' (Tipo de cambio bancario promedio), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 70% de la muestra, ritmo final/pico = 0.92).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'indice' (IPC Lima Metropolitana), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 98% de la muestra, ritmo final/pico = 0.97).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'tasa' (Tasa interbancaria promedio en MN), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 79% de la muestra, ritmo final/pico = 0.68).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'precio' (Cotización del cobre LME), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 98% de la muestra, ritmo final/pico = 0.78).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "El acumulado normalizado no forma una curva S de adopción: pico de ritmo en 98% del periodo, despegue pico/inicio = 1.94x (pide ≥1.30x) y cierre final/pico = 0.84 (pide ≤0.70 para saturación).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "Serie macro de tipo 'precio' (Índice General BVL, diario (CSV)), no adopciones acumuladas; además el acumulado normalizado no satura (pico en 97% de la muestra, ritmo final/pico = 0.86).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "PHY-04",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "El acumulado normalizado no forma una curva S de adopción: pico de ritmo en 96% del periodo, despegue pico/inicio = 1.76x (pide ≥1.30x) y cierre final/pico = 0.97 (pide ≤0.70 para saturación).",
+   "segundos": 0.0
+  }
+ ]
+}

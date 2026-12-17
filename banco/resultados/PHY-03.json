@@ -1,0 +1,71 @@
+{
+ "id": "PHY-03",
+ "nombre": "Resorte de Hooke · reversión a la media",
+ "origen": "notebook 03_HOOKE (AR(1) / Ornstein-Uhlenbeck + prueba ADF)",
+ "pregunta": "¿Vuelve la serie a un equilibrio fijo tras un desvío y cuánto tarda en cerrar la mitad?",
+ "celdas": [
+  {
+   "metodo": "PHY-03",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -1.43, p = 0.568 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "produccion_manufacturera",
+   "estado": "falla",
+   "motivo": "Residuos del AR(1) conservan autocorrelación (Ljung-Box lag 10: p = 0.0092 < 0.05); un resorte AR(1) simple no captura toda la dinámica.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -1.27, p = 0.643 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = 0.47, p = 0.984 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "tasa_interbancaria",
+   "estado": "falla",
+   "motivo": "Residuos del AR(1) conservan autocorrelación (Ljung-Box lag 10: p = 0.0000 < 0.05); un resorte AR(1) simple no captura toda la dinámica.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -1.08, p = 0.723 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -0.73, p = 0.839 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -0.38, p = 0.913 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.09
+  },
+  {
+   "metodo": "PHY-03",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "No rechaza raíz unitaria (ADF = -1.80, p = 0.380 ≥ 0.05): no hay reversión a un equilibrio fijo.",
+   "segundos": 0.0
+  }
+ ]
+}

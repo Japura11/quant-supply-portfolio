@@ -1,0 +1,71 @@
+{
+ "id": "QNT-02",
+ "nombre": "Volume Profile",
+ "origen": "notebook 02_Volume_Demand_Profile/1_Finance_Concept_VDP",
+ "pregunta": "¿En qué niveles de precio se concentra el mayor volumen negociado?",
+ "celdas": [
+  {
+   "metodo": "QNT-02",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'PBI mensual' solo aporta 1 serie de 'Índice 2007=100' (201 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Producción manufacturera' solo aporta 1 serie de 'Índice 2007=100' (201 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Tipo de cambio bancario promedio' solo aporta 1 serie de 'S/ por US$' (203 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'IPC Lima Metropolitana' solo aporta 1 serie de 'Índice Dic.2021=100' (203 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Tasa interbancaria promedio en MN' solo aporta 1 serie de '% efectivo anual' (203 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Cotización del cobre LME' solo aporta 1 serie de '¢US$ por libra' (203 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Importaciones FOB' solo aporta 1 serie de 'Millones de US$' (202 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'Índice General BVL, diario (CSV)' solo aporta 1 serie de 'puntos' (1478 datos, sin columna de volumen).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-02",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "Requiere volumen negociado emparejado con el precio (datos OHLCV); 'PBI trimestral INEI (CSV)' solo aporta 1 serie de 'millones de S/ de 2007' (79 datos, sin columna de volumen).",
+   "segundos": 0.0
+  }
+ ]
+}

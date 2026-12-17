@@ -1,0 +1,128 @@
+{
+ "version": 2,
+ "sources": [
+  {
+   "id": "dfa",
+   "title": "Kantelhardt et al. (2001), Detecting Long-range Correlations with Detrended Fluctuation Analysis",
+   "url": "https://arxiv.org/abs/cond-mat/0102214",
+   "location": "Resumen",
+   "accessed": "2026-12-16",
+   "sha256": "7c10e1aec34235ce4392018afa930218864963dd643c15e596b4b800ddc67cf4",
+   "recheckBy": "2027-12-16"
+  }
+ ],
+ "limits": [
+  "La muestra tiene 202 meses: con series moderadas la banda del azar por barajado resulta más ancha.",
+  "DFA quita solo tendencias lineales locales por ventana y supone que el escalamiento no cambia bruscamente a lo largo de la serie.",
+  "Mover H supuesta simula otras pendientes sobre los mismos 16 puntos DFA medidos en la serie real; no vuelve a barajar ni recalcula las fluctuaciones.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "sin-memoria",
+   "claim": "reto-azar",
+   "step": 4,
+   "variant": "ipc",
+   "params": {
+    "h": 0.5
+   },
+   "accepted": true,
+   "basis": "H igual a 0.50 cae en el centro del intervalo de barajado [0.348, 0.6623] (lectura azar) y eleva el error medio a 0.081.",
+   "checks": [
+    {
+     "field": "h",
+     "eq": 0.5
+    },
+    {
+     "field": "error",
+     "min": 0.08,
+     "max": 0.082
+    }
+   ]
+  },
+  {
+   "id": "fuera-banda",
+   "claim": "reto-azar",
+   "step": 4,
+   "variant": "ipc",
+   "params": {
+    "h": 0.7
+   },
+   "accepted": false,
+   "basis": "H igual a 0.70 queda por encima del techo del azar (0.6623), mantiene lectura memoria y da error medio de 0.042.",
+   "checks": [
+    {
+     "field": "h",
+     "eq": 0.7
+    },
+    {
+     "field": "error",
+     "min": 0.041,
+     "max": 0.043
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "serie",
+   "kind": "derived",
+   "steps": [
+    0
+   ],
+   "text": "La serie analiza 202 variaciones mensuales desestacionalizadas del IPC de Lima desde 2010.",
+   "basis": "Serie BCRP PN38705PM (IPC Lima Metropolitana) procesada por banco/metodos/qnt_06.py de 2010-02-01 a 2026-11-01."
+  },
+  {
+   "id": "metodo-dfa",
+   "kind": "sourced",
+   "steps": [
+    1,
+    2
+   ],
+   "sources": [
+    "dfa"
+   ],
+   "text": "DFA mide cómo crece la fluctuación al ampliar las ventanas para detectar memoria de largo alcance en una serie.",
+   "basis": "Ajuste log-log sobre 16 ventanas de 8 a 50 meses en banco/metodos/qnt_06.py.",
+   "passages": {
+    "dfa": "We examine the Detrended Fluctuation Analysis (DFA), which is a well-established method for the detection of long-range correlations in time series."
+   }
+  },
+  {
+   "id": "banda-azar",
+   "kind": "derived",
+   "steps": [
+    2
+   ],
+   "text": "Con 200 barajados de la serie, la banda del azar al 95% va de 0.35 a 0.66; al probar H igual a 0.50 el error medio sube a 0.081.",
+   "basis": "Intervalo de barajado [0.348, 0.6623] y media 0.4997 en banco/resultados/QNT-06.json. El control simula otras pendientes H sobre los mismos 16 puntos reales."
+  },
+  {
+   "id": "ipc-memoria",
+   "kind": "derived",
+   "steps": [
+    3
+   ],
+   "text": "El ajuste DFA sobre el IPC de Lima da H igual a 0.86 (0.8577 exacto), con error medio de 0.028 y por encima del techo del azar de 0.66.",
+   "basis": "Corrida de banco/metodos/qnt_06.py sobre ipc_lima: pendiente 0.8577, R² 0.9736, intervalo [0.348, 0.6623] y p-valor 0.005."
+  },
+  {
+   "id": "reto-azar",
+   "kind": "derived",
+   "steps": [
+    4
+   ],
+   "text": "Una H supuesta entre 0.35 y 0.66 cae dentro de la banda del azar y cambia la lectura a azar.",
+   "basis": "Intervalo exacto [0.348, 0.6623] en banco/resultados/QNT-06.json. Con paso de 0.01 en el control, los valores dentro van de 0.35 a 0.66.",
+   "when": "success",
+   "checks": [
+    {
+     "field": "h",
+     "min": 0.348,
+     "max": 0.6623
+    }
+   ]
+  }
+ ]
+}

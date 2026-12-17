@@ -1,0 +1,104 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Los meses futuros son un supuesto: se repite la misma variación cada mes.",
+  "Los parámetros quedan fijos; con datos nuevos habría que volver a estimarlos.",
+  "Dos regímenes ganan a uno por 10 puntos de BIC: es evidencia clara, pero con solo 202 meses.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "dos-meses",
+   "claim": "calma",
+   "step": 4,
+   "variant": "dolar",
+   "params": {
+    "cambio": -0.1,
+    "meses": 2
+   },
+   "accepted": true,
+   "basis": "Dos pasos del filtro desde 85.1%: 66.7% y 44.2%.",
+   "checks": [
+    {
+     "field": "prob",
+     "min": 43,
+     "max": 45.5
+    }
+   ]
+  },
+  {
+   "id": "un-mes",
+   "claim": "calma",
+   "step": 4,
+   "variant": "dolar",
+   "params": {
+    "cambio": -0.1,
+    "meses": 1
+   },
+   "accepted": false,
+   "basis": "Un paso del filtro desde 85.1% deja 66.7%, todavía tensión.",
+   "checks": [
+    {
+     "field": "prob",
+     "min": 66,
+     "max": 67.5
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "dos-formas",
+   "kind": "derived",
+   "steps": [
+    0
+   ],
+   "text": "En calma el dólar varía 0.62% al mes y en tensión 1.53%, unas 2.5 veces más.",
+   "basis": "Desviación estándar de cada estado en la corrida de banco/metodos/qnt_03.py sobre el tipo de cambio del BCRP."
+  },
+  {
+   "id": "pista",
+   "kind": "derived",
+   "steps": [
+    1
+   ],
+   "text": "La probabilidad de cada régimen se actualiza cada mes con la regla de Bayes.",
+   "basis": "Filtro hacia adelante del HMM: probabilidad previa por verosimilitud de la variación del mes."
+  },
+  {
+   "id": "hoy",
+   "kind": "derived",
+   "steps": [
+    2
+   ],
+   "text": "La probabilidad filtrada de tensión es 85%; la tensión dura en promedio 33 meses y la calma 16.",
+   "basis": "Último valor filtrado 0.8512; duraciones 1/(1-0.97) y 1/(1-0.9386)."
+  },
+  {
+   "id": "un-mes-quieto",
+   "kind": "derived",
+   "steps": [
+    3
+   ],
+   "text": "Tras un mes con variación de -0.1%, la probabilidad de tensión baja a 67%.",
+   "basis": "Un paso del filtro desde 0.8512 con la matriz de transición estimada."
+  },
+  {
+   "id": "calma",
+   "kind": "derived",
+   "steps": [
+    4
+   ],
+   "text": "Con variaciones de -0.1%, hacen falta dos meses para que la tensión baje de 50%.",
+   "basis": "El filtro da 66.7% con un mes y 44.2% con dos.",
+   "when": "success",
+   "checks": [
+    {
+     "field": "prob",
+     "max": 49.9
+    }
+   ]
+  }
+ ]
+}

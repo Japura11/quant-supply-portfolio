@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA DATA STRONG · Banco de pruebas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--fondo:#0A0820;--sup:#15123A;--borde:#2A2560;--morado:#7C4DFF;--azul:#3B6CFF;--texto:#F1EEFF;--suave:#A9A3D1;--lavanda:#C9B8FF;--ok:#35D0E8;--mal:#FF7AC6;--na:#6F689E}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,#2b1a78 0,transparent 65%),var(--fondo);color:var(--texto);font:16px/1.5 Inter,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:40px 24px 80px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,50px)} h2{font-size:25px;margin:52px 0 6px} h3{font-size:22px}
+p{margin:8px 0;max-width:72ch} .suave{color:var(--suave)}
+.cuentas{display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 0;padding:0;list-style:none} .cuentas b{font:700 27px "Space Grotesk";margin-right:6px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.mal{color:var(--mal)}.na{color:var(--suave)}
+.tabla{overflow-x:auto;border:1px solid var(--borde);border-radius:14px;background:var(--sup);margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:1080px} th,td{border-bottom:1px solid var(--borde);padding:0;text-align:center}
+tr:last-child>*{border-bottom:0} thead th{font-size:13px;font-weight:600;color:var(--suave);padding:12px 6px;vertical-align:bottom}
+tbody th{position:sticky;left:0;background:var(--sup);text-align:left;width:250px;z-index:1} thead th:first-child{text-align:left;padding-left:16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer} button:focus-visible,a:focus-visible{outline:2px solid var(--lavanda);outline-offset:-2px}
+.metodo{display:block;width:100%;text-align:left;padding:12px 16px;font-weight:600} .metodo small{display:block;font:13px "JetBrains Mono",monospace;color:var(--suave)}
+.celda{width:100%;min-height:58px;font-size:13px;padding:8px 4px} .celda i{display:block;font:700 18px/1 "Space Grotesk";margin-bottom:4px}
+.celda:hover,.metodo:hover{background:#ffffff0d} .celda[aria-pressed=true]{background:linear-gradient(135deg,#7C4DFF55,#3B6CFF55);box-shadow:inset 0 0 0 2px var(--morado);color:var(--texto)}
+#ficha{margin-top:24px;border:1px solid var(--borde);border-radius:14px;background:var(--sup);padding:24px;scroll-margin-top:12px}
+.pest{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0} .pest button{padding:9px 16px;border:1px solid var(--borde);border-radius:9px;min-height:44px}
+.pest button[aria-selected=true]{background:linear-gradient(90deg,#7C4DFF,#5A5CFF,#3B6CFF);border-color:transparent;font-weight:600} .pest button:disabled{opacity:.45;cursor:default}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;align-items:start} .dos img,.caps img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--borde)}
+dl{margin:0;display:grid;gap:10px} dt{font-size:13px;color:var(--suave)} dd{margin:0;font:16px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+iframe{width:100%;height:min(820px,86vh);border:1px solid var(--borde);border-radius:10px;background:#0A0820} .motivo{font-size:19px}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:24px;margin-top:16px} figure{margin:0} figcaption{margin-bottom:8px;font-weight:600} a{color:var(--lavanda)}
+@media(max-width:820px){.dos{grid-template-columns:minmax(0,1fr)}main{padding:28px 14px 60px}#ficha{padding:16px}tbody th{width:170px}}
+</style></head><body><main>
+<h1>Banco de pruebas quant</h1>
+<p class="suave">Cada método del atlas, corrido sobre las mismas nueve series peruanas. Toca una celda para ver qué pasó y por qué.</p>
+<ul class="cuentas" id="cuentas"></ul>
+<div class="tabla"><table><thead><tr id="cab"><th scope="col">Método</th></tr></thead><tbody id="cuerpo"></tbody></table></div>
+<section id="ficha" aria-live="polite"></section>
+<h2>La app y los notebooks con data real</h2><p class="suave">Toca una imagen para verla en grande.</p><div class="caps" id="caps"></div>
+</main><script>
+const D=/*DATOS*/null, $=s=>document.querySelector(s), E=(t,p={},...h)=>{const e=Object.assign(document.createElement(t),p);e.append(...h);return e};
+const EST={"funciona":["ok","✓"],"falla":["mal","✕"],"no aplica":["na","–"]}, urls={};
+const url=r=>{if(!D.archivos[r])return r;if(!urls[r]){const b=Uint8Array.from(atob(D.archivos[r]),c=>c.charCodeAt(0));urls[r]=URL.createObjectURL(new Blob([b],{type:r.endsWith("html")?"text/html":"image/png"}))}return urls[r]};
+const cuenta={};D.metodos.forEach(m=>m.celdas.forEach(c=>cuenta[c.estado]=(cuenta[c.estado]||0)+1));
+$("#cuentas").append(E("li",{},E("b",{textContent:D.metodos.length}),"métodos"),...Object.keys(EST).map(k=>E("li",{className:EST[k][0]},E("b",{textContent:cuenta[k]||0}),k)));
+Object.values(D.datasets).forEach(n=>$("#cab").append(E("th",{scope:"col",textContent:n})));
+let sel={m:0,d:null,t:"grafico"};
+const primera=m=>{const i=m.celdas.findIndex(c=>c.estado==="funciona");return m.celdas[i<0?0:i].dataset};
+D.metodos.forEach((m,i)=>{const tr=E("tr",{},E("th",{scope:"row"},E("button",{className:"metodo",onclick:()=>ver(i,primera(m),"grafico",1)},m.nombre,E("small",{textContent:m.id}))));
+ Object.keys(D.datasets).forEach(d=>{const c=m.celdas.find(x=>x.dataset===d),td=E("td");if(c){const b=E("button",{className:"celda "+EST[c.estado][0],title:c.motivo,onclick:()=>ver(i,d,"grafico",1)},E("i",{textContent:EST[c.estado][1]}),c.estado);b.dataset.k=i+d;td.append(b)}tr.append(td)});$("#cuerpo").append(tr)});
+const num=v=>typeof v==="number"?v.toLocaleString("es-PE",{maximumFractionDigits:Math.abs(v)<1?4:2}):v===null?"sin dato":typeof v==="boolean"?(v?"sí":"no"):String(v);
+function ver(i,d,t,baja){sel={m:i,d,t};const m=D.metodos[i],c=m.celdas.find(x=>x.dataset===d),f=$("#ficha");f.replaceChildren();
+ document.querySelectorAll(".celda").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===i+d));
+ f.append(E("h3",{textContent:m.nombre}),E("p",{className:"suave",textContent:m.pregunta+"  Código: "+m.origen+"."}));
+ const p=E("div",{className:"pest",role:"tablist"});[["grafico","Resultado: "+D.datasets[d]],["anatomy","Anatomía"],["visualize","Explicación interactiva"]].forEach(([k,n])=>{const no=k!=="grafico"&&!m.reportes[k];p.append(E("button",{role:"tab",textContent:no?n+" (pendiente)":n,disabled:no,ariaSelected:String(k===t),onclick:()=>ver(i,d,k)}))});f.append(p);
+ if(t==="grafico"){f.append(E("p",{className:"motivo"},E("b",{className:EST[c.estado][0],textContent:c.estado[0].toUpperCase()+c.estado.slice(1)+". "}),c.motivo));
+  if(c.grafico){const dl=E("dl");Object.entries(c.metricas).forEach(([k,v])=>dl.append(E("div",{},E("dt",{textContent:k}),E("dd",{textContent:num(v)}))));f.append(E("div",{className:"dos"},E("img",{src:url("graficos/"+c.grafico),alt:m.nombre+" sobre "+D.datasets[d]+": "+c.motivo}),dl))}
+  (c.avisos||[]).forEach(a=>f.append(E("p",{className:"suave",textContent:"Ojo: "+a})))}
+ else{const r=url(m.reportes[t]);if(m.nota)f.append(E("p",{className:"suave",textContent:m.nota}));f.append(E("iframe",{src:r,title:(t==="anatomy"?"Anatomía de ":"Explicación de ")+m.nombre}),E("p",{},E("a",{href:r,target:"_blank",textContent:"Abrir en pantalla completa"})))}
+ if(baja)f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+D.capturas.forEach(([r,n])=>$("#caps").append(E("figure",{},E("figcaption",{textContent:n}),E("a",{href:url(r),target:"_blank"},E("img",{src:url(r),alt:n,loading:"lazy"})))));
+if(D.metodos.length)ver(0,primera(D.metodos[0]),"grafico");
+</script></body></html>

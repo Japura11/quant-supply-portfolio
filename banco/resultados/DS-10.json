@@ -1,0 +1,71 @@
+{
+ "id": "DS-10",
+ "nombre": "NLP",
+ "origen": "notebook 10_DS10_NLP_Logistico",
+ "pregunta": "¿Qué urgencia o riesgo traen los correos, guías y alertas aduaneras?",
+ "celdas": [
+  {
+   "metodo": "DS-10",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "La serie 'PBI mensual' tiene 201 números en 'Índice 2007=100' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "La serie 'Producción manufacturera' tiene 201 números en 'Índice 2007=100' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "La serie 'Tipo de cambio bancario promedio' tiene 203 números en 'S/ por US$' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "La serie 'IPC Lima Metropolitana' tiene 203 números en 'Índice Dic.2021=100' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "La serie 'Tasa interbancaria promedio en MN' tiene 203 números en '% efectivo anual' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "La serie 'Cotización del cobre LME' tiene 203 números en '¢US$ por libra' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "La serie 'Importaciones FOB' tiene 202 números en 'Millones de US$' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "La serie 'Índice General BVL, diario (CSV)' tiene 1478 números en 'puntos' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-10",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "La serie 'PBI trimestral INEI (CSV)' tiene 79 números en 'millones de S/ de 2007' y 0 textos: NLP exige documentos o mensajes de texto (correos, incidencias, notas).",
+   "segundos": 0.0
+  }
+ ]
+}

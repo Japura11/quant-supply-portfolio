@@ -1,0 +1,71 @@
+{
+ "id": "DS-03",
+ "nombre": "Red neuronal de grafos",
+ "origen": "notebook 03_DS03_Graph_Neural_Network",
+ "pregunta": "¿Cómo se propaga un shock o quiebre a través de la red de proveedores?",
+ "celdas": [
+  {
+   "metodo": "DS-03",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (201 datos de 'PBI mensual', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (201 datos de 'Producción manufacturera', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (203 datos de 'Tipo de cambio bancario promedio', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (203 datos de 'IPC Lima Metropolitana', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (203 datos de 'Tasa interbancaria promedio en MN', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (203 datos de 'Cotización del cobre LME', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (202 datos de 'Importaciones FOB', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "bvl_diario",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (1478 datos de 'Índice General BVL, diario (CSV)', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "DS-03",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "Solo entra 1 serie suelta (79 datos de 'PBI trimestral INEI (CSV)', 1 nodo aislado y 0 aristas): una GNN exige un grafo de nodos conectados con variables por nodo.",
+   "segundos": 0.0
+  }
+ ]
+}

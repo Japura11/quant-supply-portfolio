@@ -1,0 +1,71 @@
+{
+ "id": "QNT-05",
+ "nombre": "HAR-RV",
+ "origen": "notebook 05_HAR_RV/1_Finance_Concept_HAR_RV",
+ "pregunta": "¿Anticipa la volatilidad diaria, semanal y mensual el riesgo de mañana mejor que una media móvil?",
+ "celdas": [
+  {
+   "metodo": "QNT-05",
+   "dataset": "pbi_mensual",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "produccion_manufacturera",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "tipo_cambio",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "ipc_lima",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "tasa_interbancaria",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "cobre_lme",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "importaciones_fob",
+   "estado": "no aplica",
+   "motivo": "Frecuencia MS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "bvl_diario",
+   "estado": "falla",
+   "motivo": "HAR-RV no mejora a la media móvil de 22 días fuera de muestra: MSE HAR = 0.8621 vs MA(22) = 0.8555 (-0.8%); QLIKE HAR = 1.0064 vs MA(22) = 1.0041.",
+   "segundos": 0.01
+  },
+  {
+   "metodo": "QNT-05",
+   "dataset": "pbi_trimestral",
+   "estado": "no aplica",
+   "motivo": "Frecuencia QS: HAR-RV exige datos diarios para construir ventanas de 1, 5 y 22 días.",
+   "segundos": 0.0
+  }
+ ]
+}

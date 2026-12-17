@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 00_Diagnostico/datos/cache/
+_tareas/
+banco/_tomas/
+banco/_fuentes_texto/
+docs/evidencia/fase0/banco_unico.html

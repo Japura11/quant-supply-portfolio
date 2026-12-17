@@ -1,0 +1,117 @@
+{
+ "version": 2,
+ "sources": [
+  {
+   "id": "pelt",
+   "title": "Killick, Fearnhead y Eckley (2012), Optimal detection of changepoints with a linear computational cost",
+   "url": "https://arxiv.org/abs/1101.1438",
+   "location": "Resumen",
+   "accessed": "2026-12-16",
+   "sha256": "308e9ed88ef4c75c6ebb03b546a83ec965d3b24cf37fbd95661de7d5c8fc56be",
+   "recheckBy": "2027-12-16"
+  }
+ ],
+ "limits": [
+  "PELT supone datos independientes. Aquí se usa la variación interanual, que tiene inercia: las fechas exactas pueden moverse.",
+  "El control cambia solo el costo de cortar. El tramo mínimo queda fijo en 6 meses.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "doble",
+   "claim": "tres",
+   "step": 4,
+   "variant": "pbi",
+   "params": {
+    "factor": 2
+   },
+   "accepted": true,
+   "basis": "Corrida de Python con penalidad 31.45: cortes en 2014-04, 2020-03 y 2021-10.",
+   "checks": [
+    {
+     "field": "quiebres",
+     "eq": 3
+    }
+   ]
+  },
+  {
+   "id": "uno-y-medio",
+   "claim": "tres",
+   "step": 4,
+   "variant": "pbi",
+   "params": {
+    "factor": 1.5
+   },
+   "accepted": false,
+   "basis": "Corrida de Python con penalidad 23.59: quedan cinco cortes.",
+   "checks": [
+    {
+     "field": "quiebres",
+     "eq": 5
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "promedios",
+   "kind": "derived",
+   "steps": [
+    0,
+    1
+   ],
+   "text": "El PBI mensual creció a ritmos distintos desde 2011.",
+   "basis": "Promedio de la variación interanual de PN01770AM (BCRP) en cada tramo de la corrida."
+  },
+  {
+   "id": "metodo",
+   "kind": "sourced",
+   "steps": [
+    1,
+    2
+   ],
+   "sources": [
+    "pelt"
+   ],
+   "text": "PELT encuentra los cortes que minimizan el costo total con una penalidad por corte.",
+   "basis": "El costo de cada tramo es n·ln(varianza); cada corte suma la penalidad.",
+   "passages": {
+    "pelt": "We consider the common approach of detecting changepoints through minimising a cost function over"
+   }
+  },
+  {
+   "id": "barato",
+   "kind": "derived",
+   "steps": [
+    2
+   ],
+   "text": "Con 0.25 veces la penalidad BIC (un cuarto) quedan 20 cortes.",
+   "basis": "Corrida de banco/metodos/ds_02.py."
+  },
+  {
+   "id": "bic",
+   "kind": "derived",
+   "steps": [
+    3
+   ],
+   "text": "Con la penalidad BIC quedan 7 cortes; cuatro caen entre 2020-03 y 2021-10.",
+   "basis": "3·ln(189) = 15.73. Misma respuesta en Python y en esta página."
+  },
+  {
+   "id": "tres",
+   "kind": "derived",
+   "steps": [
+    4
+   ],
+   "text": "Con 2 veces la penalidad BIC o más quedan 3 cortes.",
+   "basis": "2014-04, 2020-03 y 2021-10 en la corrida de Python.",
+   "when": "success",
+   "checks": [
+    {
+     "field": "quiebres",
+     "eq": 3
+    }
+   ]
+  }
+ ]
+}
