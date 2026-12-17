@@ -12,9 +12,18 @@ import streamlit as st
 import streamlit.components.v1 as componentes
 
 CARPETA = Path(__file__).resolve().parent
-sys.path.insert(0, str(CARPETA))
+if str(CARPETA) not in sys.path:
+    sys.path.insert(0, str(CARPETA))
 
-from diagnostico import SerieInvalidaError, diagnosticar, limpiar_serie  # noqa: E402
+from diagnostico import (  # noqa: E402
+    SerieInvalidaError,
+    cargar_tabla,
+    detectar_columna_fecha,
+    diagnosticar,
+    interpretar_fechas,
+    leer_csv,
+    limpiar_serie,
+)
 from diagnostico import graficos  # noqa: E402
 from diagnostico.figura import html_figura, html_pieza  # noqa: E402
 from diagnostico.atlas import DOMINIOS, ESTADO_UNIVARIADA, enlace_repo, modelos_del_dominio, series_del_atlas, tabla_contraste, verificar_datos  # noqa: E402
@@ -31,6 +40,15 @@ DATASETS = {
     "Consumo masivo semanal con campañas (sintético)": "sintetico_consumo_masivo_semanal.csv",
     "Repuesto de baja rotación (sintético)": "sintetico_repuesto_intermitente.csv",
 }
+CODIGOS_BCRP = {
+    "PBI mensual · BCRP (real)": "PN01770AM",
+    "Producción manufacturera · BCRP (real)": "PN02079AM",
+    "Tipo de cambio S/ por US$ · BCRP (real)": "PN01210PM",
+    "Tasa interbancaria MN · BCRP (real)": "PN07819NM",
+    "IPC Lima Metropolitana · BCRP (real)": "PN38705PM",
+    "Importaciones FOB · BCRP (real)": "PN38718BM",
+    "Cobre LME · BCRP (real)": "PN01652XM",
+}
 ENLACES_MODULOS = {
     "03": "03_HMM_Regime_Switching", "04": "04_GARCH_Volatility", "05": "05_HAR_RV",
     "06": "06_Hurst_Exponent", "07": "07_Quantile_EVT", "08": "08_Cointegration_Spread", "09": "09_Factor_PCA",
@@ -40,10 +58,24 @@ st.set_page_config(page_title="Diagnóstico antes que modelo", layout="wide")
 
 
 @st.cache_data(show_spinner="Corriendo los 6 módulos y el backtest…")
-def diagnostico_cacheado(contenido: bytes, columna_fecha: str, columna_valor: str):
+def diagnostico_cacheado(contenido: bytes, columna_fecha: str, columna_valor: str, relleno: str = "cero"):
     from io import BytesIO
     tabla = pd.read_csv(BytesIO(contenido))
-    return diagnosticar(limpiar_serie(tabla, columna_fecha, columna_valor))
+    return diagnosticar(limpiar_serie(tabla, columna_fecha, columna_valor, relleno=relleno))
+
+
+@st.cache_data(show_spinner="Corriendo los 6 módulos y el backtest…")
+def diagnostico_df_cacheado(df: pd.DataFrame, columna_fecha: str = "fecha", columna_valor: str = "valor", relleno: str = "cero"):
+    return diagnosticar(limpiar_serie(df, columna_fecha, columna_valor, relleno=relleno))
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Consultando serie en vivo del BCRP…")
+def serie_bcrp_en_vivo(codigo: str) -> tuple[pd.DataFrame, dict]:
+    if str(CARPETA) not in sys.path:
+        sys.path.insert(0, str(CARPETA))
+    from datos.bcrp import obtener_serie
+    df, info = obtener_serie(codigo)
+    return df, info
 
 
 def mostrar(figura) -> None:
@@ -117,31 +149,116 @@ def fichas_extra(letra: str) -> None:
 
 
 # ── Barra lateral: elegir la serie ───────────────────────────────────────────
+bitacora_carga: list[str] = []
+df_a_diagnosticar: pd.DataFrame | None = None
+contenido: bytes | None = None
+columna_fecha, columna_valor = "fecha", "valor"
+relleno = "cero"
+
 with st.sidebar:
     st.header("Tu serie")
     origen = st.radio("Origen", ["Dataset precargado", "Subir CSV"], horizontal=True)
     if origen == "Dataset precargado":
         nombre = st.selectbox("Dataset", list(DATASETS))
-        contenido = (CARPETA / "datos" / DATASETS[nombre]).read_bytes()
-        columna_fecha, columna_valor = "fecha", "valor"
-        st.caption("BCRP = descargado de la API pública del BCRP. Sintético = simulado con semilla fija para mostrar "
-                   "casos que una serie macro no tiene. Regenerar: `python datos/descargar_datos.py`.")
+        es_bcrp = nombre in CODIGOS_BCRP
+        relleno = "interpolar" if es_bcrp else "cero"
+        datos_en_vivo = False
+        if es_bcrp:
+            datos_en_vivo = st.toggle(
+                "Datos en vivo",
+                value=False,
+                help="Consulta la API pública del BCRP con caché de 6 horas. Apagado usa la copia local.",
+            )
+        if datos_en_vivo:
+            try:
+                df_vivo, info_bcrp = serie_bcrp_en_vivo(CODIGOS_BCRP[nombre])
+                df_a_diagnosticar = df_vivo
+                st.caption(
+                    f"Origen: {info_bcrp.get('origen') or '—'} · "
+                    f"Último dato: {info_bcrp.get('ultimo_dato') or '—'}"
+                )
+                if info_bcrp.get("aviso"):
+                    st.warning(info_bcrp["aviso"])
+                    serie_bcrp_en_vivo.clear()  # sin red: no guardar 6 h la copia vieja
+            except Exception as error:
+                st.warning(f"No se pudo consultar el BCRP en vivo ({error}). Se usa la copia local.")
+        if df_a_diagnosticar is None:
+            contenido = (CARPETA / "datos" / DATASETS[nombre]).read_bytes()
+        st.caption(
+            "BCRP = descargado de la API pública del BCRP (huecos interpolados). "
+            "Sintético = simulado con semilla fija para mostrar casos que una serie macro no tiene. "
+            "Regenerar: `python datos/descargar_datos.py`."
+        )
     else:
-        archivo = st.file_uploader("CSV con una columna de fecha y una de cantidad", type="csv")
+        archivo = st.file_uploader("CSV con fecha y una o más series", type="csv")
         if archivo is None:
             st.stop()
-        contenido = archivo.getvalue()
-        columnas = list(pd.read_csv(archivo, nrows=5).columns)
-        columna_fecha = st.selectbox("Columna de fecha", columnas)
-        columna_valor = st.selectbox("Columna de valor", [c for c in columnas if c != columna_fecha])
+        contenido_subido = archivo.getvalue()
+        try:
+            tabla = leer_csv(contenido_subido)
+        except SerieInvalidaError as error:
+            st.error(f"No se puede leer el CSV: {error}")
+            st.stop()
+
+        opcion_decimal = st.selectbox(
+            "Separador decimal", [f"Automático ({tabla.decimal})", "Punto: 1,200.50", "Coma: 1.200,50"],
+        )
+        decimal_elegido = {"P": ".", "C": ","}.get(opcion_decimal[0])
+        if decimal_elegido is None and tabla.decimal_dudoso:
+            st.warning("Hay valores como 1.200 que pueden ser mil doscientos o uno coma dos. "
+                       "Confirma arriba el separador decimal: el error sería de mil veces.")
+        if decimal_elegido:
+            tabla = leer_csv(contenido_subido, decimal=decimal_elegido)
+
+        columnas = list(tabla.df.columns)
+        fecha_detectada = detectar_columna_fecha(tabla.df)
+        indice_fecha = columnas.index(fecha_detectada) if fecha_detectada in columnas else 0
+        columna_fecha_elegida = st.selectbox("Columna de fecha", columnas, index=indice_fecha)
+
+        try:
+            _, formato_fecha, _ = interpretar_fechas(tabla.df[columna_fecha_elegida])
+            series, bitacora_carga = cargar_tabla(
+                contenido_subido, columna_fecha=columna_fecha_elegida, decimal=decimal_elegido)
+        except SerieInvalidaError as error:
+            st.error(f"No se puede interpretar el CSV: {error}")
+            st.stop()
+
+        nombres_series = list(series)
+        serie_elegida = st.selectbox("Serie a diagnosticar", nombres_series)
+        df_a_diagnosticar = series[serie_elegida]
+
+        que_mide = st.radio(
+            "Qué mide",
+            ["Cantidad vendida", "Precio, tasa o índice"],
+            help="Cantidad vendida rellena huecos con 0 y suma fechas repetidas. "
+                 "Precio, tasa o índice interpola huecos y promedia fechas repetidas.",
+        )
+        relleno = "cero" if que_mide == "Cantidad vendida" else "interpolar"
+
+        etiqueta_sep = {";": "`;`", ",": "`,`", "\t": "`tabulador`", "|": "`|`"}.get(
+            tabla.separador, f"`{tabla.separador}`"
+        )
+        etiqueta_series = "1 serie" if len(series) == 1 else f"{len(series)} series"
+        st.caption(
+            f"Detectado: separador {etiqueta_sep} · decimal `{tabla.decimal}` · "
+            f"fecha `{formato_fecha}` · {etiqueta_series} · {tabla.codificacion}"
+        )
         st.caption("Tu archivo se procesa en memoria y no se guarda.")
     st.divider()
     st.caption(PRINCIPIO)
 
 try:
-    diag = diagnostico_cacheado(contenido, columna_fecha, columna_valor)
+    if df_a_diagnosticar is not None:
+        diag = diagnostico_df_cacheado(df_a_diagnosticar, columna_fecha, columna_valor, relleno=relleno)
+    else:
+        assert contenido is not None
+        diag = diagnostico_cacheado(contenido, columna_fecha, columna_valor, relleno=relleno)
 except SerieInvalidaError as error:
     st.error(f"No se puede diagnosticar: {error}")
+    if bitacora_carga:
+        with st.expander("Bitácora de limpieza", expanded=True):
+            for linea in bitacora_carga:
+                st.markdown(f"- {linea}")
     st.stop()
 
 # ── Respuesta primero ────────────────────────────────────────────────────────
@@ -153,6 +270,14 @@ col_serie.markdown(f"**Serie.** {len(diag.serie.valores)} períodos · frecuenci
                    f"ciclo de {diag.serie.periodo_estacional} · horizonte de prueba {diag.serie.horizonte}")
 for advertencia in diag.advertencias:
     st.warning(advertencia)
+if origen == "Subir CSV":
+    bitacora_limpieza = bitacora_carga + list(diag.serie.bitacora)
+    with st.expander("Bitácora de limpieza", expanded=bool(bitacora_carga)):
+        if bitacora_limpieza:
+            for linea in bitacora_limpieza:
+                st.markdown(f"- {linea}")
+        else:
+            st.caption("Sin correcciones necesarias: formato y fechas regulares.")
 
 # ── Fig 1: el banco de diagnóstico (Anatomy) ────────────────────────────────
 tema = "light" if getattr(getattr(st.context, "theme", None), "type", "light") != "dark" else "dark"
@@ -310,8 +435,15 @@ st.markdown("La misma batería de la spec v5 corre sobre una serie de referencia
             "el consumo con campañas pide ETS estacional y el repuesto pide Croston, "
             "y cada dominio trae los modelos de la Guía Maestra (Física, Quant, Data Science y Fundamentos) que lo explican.")
 verificar_datos(CARPETA / "datos")
-diagnosticos_atlas = {nombre: diagnostico_cacheado((CARPETA / "datos" / archivo).read_bytes(), "fecha", "valor")
-                      for _, nombre, archivo in series_del_atlas()}
+diagnosticos_atlas = {
+    nombre_atlas: diagnostico_cacheado(
+        (CARPETA / "datos" / archivo).read_bytes(),
+        "fecha",
+        "valor",
+        relleno="interpolar" if nombre_atlas in CODIGOS_BCRP else "cero",
+    )
+    for _, nombre_atlas, archivo in series_del_atlas()
+}
 st.markdown("**Contraste entre dominios** · una fila por serie, columnas en el orden de los módulos B → C → D → G → backtest")
 st.dataframe(tabla_contraste(diagnosticos_atlas), hide_index=True, width="stretch")
 st.caption("Caso ADF/KPSS: 1 estacionaria · 2 raíz unitaria · 3 tendencia determinística · 4 contradicción. "
