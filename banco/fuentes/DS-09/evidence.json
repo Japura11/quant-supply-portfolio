@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Los 37 puntajes marcados son exactos. Los demás puntajes solo existen en la muestra guardada de 250 fechas; el control la escala a las 1477 fechas diarias (dato tomado del largo de la serie, no guardado en la corrida).",
+  "Con más de 2.5% el umbral es una estimación a partir de esa muestra. Con 2.5% o menos usa los 37 puntajes exactos.",
+  "Falsa alarma aquí es una fecha marcada cuyo salto diario no supera tres veces lo normal (z robusto de 3 o menos). Es una definición del banco y se cuenta solo en la muestra de 250 fechas, porque la corrida no guarda z de todas las fechas marcadas.",
+  "El control simula otro porcentaje de marcado: Python solo se ejecutó con 2.5%.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "tres-y-medio",
+   "claim": "falsas-tres",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "porcentaje": 3.5 },
+   "accepted": true,
+   "basis": "Con 3.5% se marcan 52 fechas, umbral 0.630: en la muestra 12 marcadas y 3 sin salto extremo.",
+   "checks": [{ "field": "falsas", "eq": 3 }]
+  },
+  {
+   "id": "tres",
+   "claim": "falsas-tres",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "porcentaje": 3 },
+   "accepted": false,
+   "basis": "Con 3% se marcan 44 fechas, umbral 0.643: en la muestra 10 marcadas y 2 sin salto extremo.",
+   "checks": [{ "field": "falsas", "eq": 2 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "puntajes",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Cada fecha del Índice General de la BVL recibe un puntaje de rareza; la gráfica muestra una muestra de 250 fechas.",
+   "basis": "Campos fechas y puntajes de banco/resultados/DS-09.json (variación diaria desestacionalizada y volatilidad local)."
+  },
+  {
+   "id": "aislar",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Isolation Forest puntúa más alto las fechas que se aíslan con pocos cortes, y se marca lo que supera un umbral.",
+   "basis": "IsolationForest de scikit-learn con 200 árboles sobre el salto robusto (z) y la volatilidad local, en banco/metodos/ds_09.py."
+  },
+  {
+   "id": "metodo",
+   "kind": "derived",
+   "steps": [2],
+   "text": "El método marca 2.5% de las fechas, 37 en total, con umbral 0.647; el 81.1% de las 37 tiene |z| robusto mayor que tres. En la muestra caen 9 marcas.",
+   "basis": "contamination 0.025, 37 anomalías, umbral_puntaje 0.647 y coincidencia 81.1% en banco/resultados/DS-09.json; 9 puntajes de la muestra superan el umbral."
+  },
+  {
+   "id": "mas-sensible",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con 5% el umbral baja a 0.589 y se marcan 74 fechas; en la muestra de 250 hay 15 marcadas y 4 sin salto extremo.",
+   "basis": "Simulación con los puntajes guardados: el umbral queda entre los puntajes de rango 74 y 75 estimados con la muestra; cuenta de |z| de 3 o menos en las marcadas de la muestra."
+  },
+  {
+   "id": "falsas-tres",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Desde 3.5% se marcan 52 fechas y la muestra ya tiene 3 falsas alarmas; con 3% hay 2.",
+   "basis": "Simulación con los puntajes guardados: 3.5% da umbral 0.630, 12 marcadas en la muestra y 3 sin salto extremo; 3% da 10 y 2.",
+   "when": "success",
+   "checks": [{ "field": "falsas", "min": 3 }]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Una racha es una definición del banco: meses seguidos con variación negativa del tipo de cambio. No es una variable propia de la serie.",
+  "La probabilidad de seguir cayendo se calcula como S(t+1) dividido por S(t) con la curva Kaplan-Meier guardada, que tiene cuatro decimales. El azar usa siempre la proporción de caídas, 49.0%.",
+  "El control llega solo hasta 5 meses: más allá quedan una o dos rachas y la cifra no es confiable (la banda de 95% llega a 0%).",
+  "La última racha seguía abierta al cierre y entra censurada; la curva ya lo descuenta, pero los conteos de barras la muestran con un mes.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "dos-meses",
+   "claim": "mas-de-sesenta",
+   "step": 4,
+   "variant": "dolar",
+   "params": { "meses": 2 },
+   "accepted": true,
+   "basis": "Con dos meses de racha, 0.1894 entre 0.2841 da 66.7% de seguir cayendo.",
+   "checks": [{ "field": "sigueKm", "eq": 66.7 }]
+  },
+  {
+   "id": "un-mes",
+   "claim": "mas-de-sesenta",
+   "step": 4,
+   "variant": "dolar",
+   "params": { "meses": 1 },
+   "accepted": false,
+   "basis": "Con un mes de racha, 0.2841 entre 0.5682 da 50.0% de seguir cayendo.",
+   "checks": [{ "field": "sigueKm", "eq": 50 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "rachas",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Hay 44 rachas de caída del tipo de cambio; 20 duraron un mes y la más larga nueve.",
+   "basis": "Campo duraciones de banco/resultados/DS-07.json (tipo de cambio bancario del BCRP, meses con variación negativa)."
+  },
+  {
+   "id": "km",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Después de un mes sigue el 56.8% de las rachas y después de dos el 28.4%.",
+   "basis": "supervivencia_km del método Kaplan-Meier en banco/resultados/DS-07.json: 0.5682 y 0.2841."
+  },
+  {
+   "id": "azar",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Con la proporción de caídas de 49.0% el azar da siempre 49.0% de probabilidad de caer un mes más, sin memoria.",
+   "basis": "p_caida 0.4901 en banco/resultados/DS-07.json; curva geométrica p elevada a t."
+  },
+  {
+   "id": "memoria",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con dos meses de racha la probabilidad de un mes más de caída es 66.7%, contra 49.0% del azar; solo 24 rachas llegaron a dos meses.",
+   "basis": "0.1894 / 0.2841 = 66.7%; rachas con duración de dos meses o más contadas en duraciones: 24."
+  },
+  {
+   "id": "mas-de-sesenta",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Seguir cayendo pasa de 60% con 2 meses de racha: 66.7%, contra 49.0% del azar, y con 3 meses 62.5%; solo 24 rachas llegaron a dos meses.",
+   "basis": "S(3)/S(2) = 66.7%, S(4)/S(3) = 62.5% con la curva Kaplan-Meier; con un mes es 50.0% y con 4 meses 39.9%. Rachas de dos meses o más: 24.",
+   "when": "success",
+   "checks": [{ "field": "sigueKm", "min": 60 }]
+  }
+ ]
+}

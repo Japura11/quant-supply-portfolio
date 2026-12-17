@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La creencia inicial del control es Beta(f/2, f/2), centrada en 50%. Con peso 2 es la uniforme Beta(1, 1) de la corrida de Python; los otros pesos son simulaciones.",
+  "Los meses de subida se recuperan de la media posterior guardada, que es (1 + subidas) dividido por (meses + 2); el intervalo se recalcula con la distribución Beta.",
+  "El modelo supone que cada mes sube con la misma probabilidad, sin memoria; el IPC real tiene inercia y tendencia.",
+  "Con 202 meses del IPC de Lima el intervalo de 95% sigue midiendo unos 10 puntos de probabilidad.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "peso-treinta-y-ocho",
+   "claim": "freno",
+   "step": 4,
+   "variant": "ipc",
+   "params": { "vistos": 202, "peso": 38 },
+   "accepted": true,
+   "basis": "Con peso 38 y los 202 meses: Beta(186, 54) da 77.5%.",
+   "checks": [{ "field": "probabilidad", "eq": 77.5 }]
+  },
+  {
+   "id": "peso-treinta-y-cuatro",
+   "claim": "freno",
+   "step": 4,
+   "variant": "ipc",
+   "params": { "vistos": 202, "peso": 34 },
+   "accepted": false,
+   "basis": "Con peso 34 y los 202 meses: Beta(184, 52) da 78.0%, todavía no baja de 78%.",
+   "checks": [{ "field": "probabilidad", "eq": 78 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "antes",
+   "kind": "derived",
+   "steps": [0],
+   "text": "La creencia inicial uniforme Beta(1, 1) da el mismo peso a toda probabilidad de subida.",
+   "basis": "Prior Beta(1, 1) en banco/metodos/fnd_01.py."
+  },
+  {
+   "id": "pocos",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Con 12 meses vistos y 10 subidas la probabilidad sube a 78.6%, con intervalo de 95% de 54.6% a 95.0%.",
+   "basis": "Posterior Beta(11, 3): media 11/14 = 78.6%. Subidas recuperadas de media_posterior_pct de banco/resultados/FND-01.json (IPC Lima)."
+  },
+  {
+   "id": "todos",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Con 202 meses y 167 de subida la probabilidad es 82.4% y el intervalo de 95% va de 76.8% a 87.3%.",
+   "basis": "Posterior Beta(168, 36); coincide con la corrida de Python: 82.4%, 76.8% y 87.3% en banco/resultados/FND-01.json."
+  },
+  {
+   "id": "fuerte",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con una creencia inicial de 50% y peso de 42 meses, los 202 meses dejan la probabilidad en 77.0%, contra 82.4% con la creencia plana.",
+   "basis": "Posterior Beta(188, 56): media 188/244 = 77.0%. Simulación: Python solo corrió con la creencia plana."
+  },
+  {
+   "id": "freno",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con 202 meses vistos y peso de 38 meses o más la probabilidad queda en 77.5% o menos, bajo 78%; con 34 es 78.0%.",
+   "basis": "Media (peso/2 + 167) / (peso + 202): 77.5% con 38 y 77.0% con 42; 78.0% con 34.",
+   "when": "success",
+   "checks": [{ "field": "vistos", "min": 202 }, { "field": "probabilidad", "max": 77.9 }]
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Los pronósticos de Boosting son los que guardó la corrida de Python (reajuste cada pocos meses en la prueba). El control no reentrena: solo recorta la prueba a los meses más recientes y recalcula los errores con esos pronósticos.",
+  "El ingenuo estacional repite el valor del mismo mes del año anterior. Sus errores se recalculan con los datos guardados, redondeados a cuatro decimales.",
+  "Con pocos meses de prueba la comparación es ruidosa: una ventana corta puede favorecer a cualquiera de los dos.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "treinta-y-cuatro",
+   "claim": "ingenuo-gana",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "meses": 34 },
+   "accepted": true,
+   "basis": "Con los últimos 34 meses Boosting se equivoca 1.594 y el ingenuo 1.577: la ventaja es menos 1.1%.",
+   "checks": [{ "field": "ventaja", "eq": -1.1 }]
+  },
+  {
+   "id": "treinta-y-seis",
+   "claim": "ingenuo-gana",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "meses": 36 },
+   "accepted": false,
+   "basis": "Con los últimos 36 meses Boosting se equivoca 1.510 y el ingenuo 1.534: la ventaja sigue en 1.5%.",
+   "checks": [{ "field": "ventaja", "eq": 1.5 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "rival",
+   "kind": "derived",
+   "steps": [0],
+   "text": "El pronóstico ingenuo estacional repite la variación del mismo mes del año anterior y es la vara contra la que se mide a Boosting.",
+   "basis": "Columna ingenuo_estacional de banco/resultados/DS-05.json (PBI mensual, índice del BCRP, variación logarítmica mensual en %)."
+  },
+  {
+   "id": "arboles",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El modelo suma 80 árboles de profundidad tres. La variable que más pesó al permutarla fue el mes del año.",
+   "basis": "n_estimators=80 y max_depth=3 en banco/metodos/ds_05.py; importancia por permutación: mes 1.8331 puntos, rezago_12 0.8182."
+  },
+  {
+   "id": "marcador",
+   "kind": "derived",
+   "steps": [2],
+   "text": "En los 38 meses de prueba (2023-08 a 2026-09) Boosting se equivoca 1.463 puntos por mes y el ingenuo 1.507: ventaja de 2.9%.",
+   "basis": "Promedio de |real menos pronóstico| con los datos guardados; Python informa MAE 1.463 y mejora de 2.9% frente al ingenuo estacional (MASE 0.57 contra 0.587)."
+  },
+  {
+   "id": "ventana",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con los últimos 24 meses de prueba el ingenuo se equivoca 1.148 y Boosting 1.245, ventaja de menos 8.5%.",
+   "basis": "Recálculo sobre los pronósticos guardados desde 2024-10 (24 meses)."
+  },
+  {
+   "id": "ingenuo-gana",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con 34 meses de prueba o menos el ingenuo gana o empata: con 34 la ventaja es menos 1.1%, con 36 todavía es 1.5%.",
+   "basis": "Recálculo para ventanas de 12 a 36 meses de 2 en 2: la ventaja es negativa en todas las ventanas de 34 meses o menos.",
+   "when": "success",
+   "checks": [{ "field": "ventaja", "max": 0 }]
+  }
+ ]
+}

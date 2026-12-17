@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La demanda es la serie de importaciones FOB del BCRP normalizada: 10 unidades son 3,223 millones de US$ (promedio del primer 70%). Los costos son de la corrida: mantener 1, quiebre 5 y pedido fijo 4 por unidad o pedido.",
+  "El stock de la regla es simulado a partir de la demanda real, con la misma lógica de Python y un stock inicial de 10 unidades. No hay inventario real.",
+  "El control cambia solo S, hasta dónde pide la regla; s queda en 6. El costo del método aprendido es el guardado en la corrida y no se vuelve a entrenar.",
+  "La regla de la corrida, (6, 11), se eligió con el primer 70% de los datos. En la prueba la demanda es más alta y los dos métodos terminan cada mes sin stock, así que la comparación depende de ese cambio.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "s-doce",
+   "claim": "regla-gana",
+   "step": 4,
+   "variant": "importaciones",
+   "params": { "nivel": 12 },
+   "accepted": true,
+   "basis": "Con S en 12 la regla cuesta 17.84 por mes, menos que los 20.24 del aprendido.",
+   "checks": [{ "field": "costoRegla", "eq": 17.84 }]
+  },
+  {
+   "id": "s-once",
+   "claim": "regla-gana",
+   "step": 4,
+   "variant": "importaciones",
+   "params": { "nivel": 11 },
+   "accepted": false,
+   "basis": "Con S en 11, la regla de la corrida, cuesta 22.70 por mes, más que los 20.24 del aprendido.",
+   "checks": [{ "field": "costoRegla", "eq": 22.7 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "regla",
+   "kind": "derived",
+   "steps": [0],
+   "text": "La regla (s,S) de la corrida pide cuando el stock llega a 6 unidades o menos y pide hasta 11.",
+   "basis": "s_opt 6 y S_opt 11 en banco/resultados/DS-08.json (importaciones FOB, demanda normalizada); stock simulado con demanda_norm."
+  },
+  {
+   "id": "aprendido",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Q-learning se entrena solo con el primer 70% de los datos y elige cuánto pedir según el stock y el trimestre.",
+   "basis": "Código de banco/metodos/ds_08.py: 500 episodios, estado = stock y trimestre, entrenamiento en el 70% inicial."
+  },
+  {
+   "id": "marcador",
+   "kind": "derived",
+   "steps": [2],
+   "text": "En los 61 meses de prueba el aprendido cuesta 20.24 por mes y la regla 22.70: ahorro de 10.8%. El stock al cierre es cero en todos los meses para ambos.",
+   "basis": "Costo acumulado final entre 61 (1234.61 y 1384.61) y ahorro 10.8% en banco/resultados/DS-08.json; inventario_rl e inventario_ss son todos cero. La demanda de prueba va de 11.4 a 21.2 contra un promedio de 10 en entrenamiento."
+  },
+  {
+   "id": "mas-arriba",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con S en 16 en lugar de 11 la regla cuesta 8.20 por mes y atiende 96.5% de la demanda.",
+   "basis": "Simulación de la regla con s en 6 sobre demanda_norm: costo medio 8.20 y servicio 96.5%; con 11 da 22.70 y 74.5%, igual que Python."
+  },
+  {
+   "id": "regla-gana",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con S de 12 a 26 la regla cuesta menos que los 20.24 del aprendido: 17.84 con 12; con 11 son 22.70. El límite del reto es 20.23.",
+   "basis": "Simulación de la regla con s en 6 para S de 7 a 26: el costo por mes es menor que 20.24 en todo S de 12 a 26.",
+   "when": "success",
+   "checks": [{ "field": "costoRegla", "max": 20.23 }]
+  }
+ ]
+}

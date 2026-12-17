@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "El control aplica el mismo encogimiento a los cinco días. El método usa uno por día (de 70.4% a 70.8%), según cuántos datos tiene cada uno; el promedio es 70.5%.",
+  "El error de la lección es el promedio simple entre los cinco días. Python pondera cada día por sus datos de prueba; con los números guardados ambos dan 0.155 y 0.216.",
+  "La media por día de la primera mitad y la real de la segunda mitad quedan fijas; el control solo cambia el encogimiento.",
+  "Con solo cinco grupos y una mitad de datos, que el menor error caiga en 100% describe esta prueba y no garantiza lo mismo con otros datos.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "todo-a-la-media",
+   "claim": "menor-error",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "encoge": 100 },
+   "accepted": true,
+   "basis": "Con 100% los cinco días valen la media común y el error es 0.134.",
+   "checks": [{ "field": "encoge", "min": 100 }, { "field": "rmse", "eq": 0.134 }]
+  },
+  {
+   "id": "noventa",
+   "claim": "menor-error",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "encoge": 90 },
+   "accepted": false,
+   "basis": "Con 90% el error todavía es 0.140, mayor que el de 100%.",
+   "checks": [{ "field": "encoge", "eq": 90 }, { "field": "rmse", "eq": 0.14 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "medias-dias",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Las medias por día de la semana de la primera mitad no coinciden con las de la segunda mitad.",
+   "basis": "media_suelta_1ra y media_real_2da de banco/resultados/DS-06.json (Índice General BVL, variación logarítmica diaria en %)."
+  },
+  {
+   "id": "mitad-camino",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Encoger mueve cada media del día hacia la media común en la proporción elegida; con la mitad, cada punto recorre la mitad del camino.",
+   "basis": "Estimado = (1 menos encogimiento) por la media suelta más encogimiento por la media común, regla de banco/metodos/ds_06.py."
+  },
+  {
+   "id": "metodo",
+   "kind": "derived",
+   "steps": [2],
+   "text": "El método encoge 70.5% en promedio y el error entre días en la segunda mitad baja de 0.216 a 0.155 puntos.",
+   "basis": "Encogimiento medio 70.5%, RMSE por grupo 0.155 contra 0.216 sueltos, en banco/resultados/DS-06.json."
+  },
+  {
+   "id": "todo",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con 100% el error baja a 0.134. La desviación entre días es 0.067 y la de cada día por dentro es 1.264.",
+   "basis": "Recálculo con las medias guardadas; τ 0.067 y σ 1.264 en las métricas de banco/resultados/DS-06.json."
+  },
+  {
+   "id": "menor-error",
+   "kind": "derived",
+   "steps": [4],
+   "text": "El error más bajo es 0.134, con 100% de encogimiento; con 90% es 0.140.",
+   "basis": "Barrido de 0% a 100% con las medias guardadas: el error baja sin parar hasta 100%.",
+   "when": "success",
+   "checks": [{ "field": "encoge", "min": 100 }]
+  }
+ ]
+}
