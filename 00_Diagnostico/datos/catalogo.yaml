@@ -1,0 +1,97 @@
+# Única fuente de nombres, códigos, unidades y dominios para las series BCRP.
+# Los 7 dominios del atlas viven en diagnostico/atlas.py:
+#   actividad, mercados, produccion, precios, consumo, comercio, inventario.
+# Las 7 series con `archivo` tienen CSV congelado en datos/; las 3 adicionales
+# corresponden a los notebooks 04 y 09 y se consultan en vivo (con caché local).
+
+series:
+  - id: pbi_mensual
+    fuente: BCRP
+    codigo: PN01770AM
+    etiqueta: "PBI mensual"
+    unidad: "Índice 2007=100"
+    frecuencia: mensual
+    dominio: actividad
+    archivo: bcrp_pbi_mensual.csv
+
+  - id: produccion_manufacturera
+    fuente: BCRP
+    codigo: PN02079AM
+    etiqueta: "Producción manufacturera"
+    unidad: "Índice 2007=100"
+    frecuencia: mensual
+    dominio: produccion
+    archivo: bcrp_produccion_manufacturera.csv
+
+  - id: tipo_cambio
+    fuente: BCRP
+    codigo: PN01210PM
+    etiqueta: "Tipo de cambio bancario promedio"
+    unidad: "S/ por US$"
+    frecuencia: mensual
+    dominio: mercados
+    archivo: bcrp_tipo_cambio.csv
+
+  - id: ipc_lima
+    fuente: BCRP
+    codigo: PN38705PM
+    etiqueta: "IPC Lima Metropolitana"
+    unidad: "Índice Dic.2021=100"
+    frecuencia: mensual
+    dominio: precios
+    archivo: bcrp_ipc_lima.csv
+
+  - id: tasa_interbancaria
+    fuente: BCRP
+    codigo: PN07819NM
+    etiqueta: "Tasa interbancaria promedio en MN"
+    unidad: "% efectivo anual"
+    frecuencia: mensual
+    dominio: mercados
+    archivo: bcrp_tasa_interbancaria.csv
+
+  - id: cobre_lme
+    fuente: BCRP
+    codigo: PN01652XM
+    etiqueta: "Cotización del cobre LME"
+    unidad: "¢US$ por libra"
+    frecuencia: mensual
+    dominio: comercio
+    archivo: bcrp_cobre_lme.csv
+
+  - id: importaciones_fob
+    fuente: BCRP
+    codigo: PN38718BM
+    etiqueta: "Importaciones FOB"
+    unidad: "Millones de US$"
+    frecuencia: mensual
+    dominio: comercio
+    archivo: bcrp_importaciones_fob.csv
+
+  # Series adicionales usadas en los notebooks 04 y 09
+  - id: tipo_cambio_venta_diario
+    fuente: BCRP
+    codigo: PD04638PD
+    etiqueta: "Tipo de cambio interbancario venta"
+    unidad: "S/ por US$"
+    frecuencia: diaria
+    dominio: mercados
+    archivo: null
+
+  - id: ipc_alimentos
+    fuente: BCRP
+    codigo: PN39445PM
+    etiqueta: "IPC Alimentos y Bebidas"
+    unidad: "Índice Dic.2021=100"
+    frecuencia: mensual
+    dominio: precios
+    archivo: null
+
+  - id: indice_bvl
+    fuente: BCRP
+    codigo: PD38026MD
+    etiqueta: "Índice General BVL"
+    unidad: "Índice"
+    frecuencia: diaria
+    dominio: mercados
+    archivo: null

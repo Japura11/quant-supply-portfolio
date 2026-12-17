@@ -43,18 +43,19 @@
 import urllib.request, json
 
 def fetch_bcrp(serie, inicio='2018-1', fin='2024-12'):
+    # Mensual: inicio='2018-1', fin='2024-12' · Diario: inicio='2018-1-1', fin='2024-12-31'
     url = (f'https://estadisticas.bcrp.gob.pe/estadisticas/series/api/'
-           f'{serie}/json/{inicio}/{fin}/ing')
+           f'{serie}/json/{inicio}/{fin}')
     with urllib.request.urlopen(url) as r:
         data = json.loads(r.read())
     records = data['periods']
     # procesar...
 
 # Series clave:
-# PD04637PD — TC venta PEN/USD (diario)
-# PN01210PM — IPC Lima (mensual)
-# PN01288PM — IPC Alimentos (mensual)
-# PD04649XD — Índice BVL (diario)
+# PD04638PD — TC interbancario venta PEN/USD (diario)
+# PN38705PM — IPC Lima Metropolitana (mensual, índice Dic.2021=100)
+# PN39445PM — IPC Alimentos y Bebidas (mensual, índice Dic.2021=100)
+# PD38026MD — Índice General BVL (diario)
 ```
 
 El notebook intenta la descarga automáticamente — si no hay internet usa simulación calibrada.

@@ -111,13 +111,15 @@ Tres veredictos distintos con cinco series: el diagnóstico decide, no la costum
 │   ├── graficos.py            ← gráficos anotados
 │   └── figura.py              ← inyecta el diagnóstico en la figura Anatomy
 ├── figura/                    ← build.mjs + kit de Anatomy (MIT) + HTML generado
-├── datos/                     ← 3 series BCRP reales + 2 sintéticas; descargar_datos.py las regenera
+├── datos/                     ← catálogo YAML, conector BCRP en vivo con caché (24 h), 7 series BCRP + 2 sintéticas
 └── tests/
 ```
 
 ## Datos
 
-- `bcrp_*.csv`: series descargadas de la [API pública del BCRP](https://estadisticas.bcrp.gob.pe/estadisticas/series/ayuda/api) (PN01770AM, PN02079AM, PN01210PM), de 2010-01 a 2025-12.
+- `catalogo.yaml`: única fuente de nombres, códigos, unidades y dominios para las series BCRP (las 7 del diagnóstico más las usadas en los notebooks 04 y 09).
+- `bcrp.py`: conector en vivo contra la [API pública del BCRP](https://estadisticas.bcrp.gob.pe/estadisticas/series/ayuda/api) con reintentos (espera creciente ante protección HTML) y caché local en `datos/cache/` válida por 24 h. Si falla la red, cae al caché previo o al CSV congelado e informa el origen; nunca simula.
+- `bcrp_*.csv`: 7 series BCRP congeladas como respaldo local (`PN01770AM` PBI mensual, `PN02079AM` producción manufacturera, `PN01210PM` tipo de cambio bancario promedio, `PN38705PM` IPC Lima Metropolitana, `PN07819NM` tasa interbancaria MN, `PN01652XM` cobre LME y `PN38718BM` importaciones FOB). `python datos/descargar_datos.py` las refresca hasta hoy (o `--hasta 2025-12`).
 - `sintetico_*.csv`: series simuladas con semilla fija. Existen para mostrar ramas del diagnóstico que una serie macro no tiene (intermitencia, campañas semanales) y se declaran como sintéticas en el nombre del archivo y en la app.
 
 ## Créditos

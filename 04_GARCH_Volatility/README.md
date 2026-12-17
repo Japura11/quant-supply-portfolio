@@ -29,7 +29,7 @@
 
 | Notebook | Dataset | Fuente | Acceso |
 |----------|---------|--------|--------|
-| Finance | Tipo de cambio PEN/USD (serie PD04637PD) | BCRP | API pública sin autenticación |
+| Finance | Tipo de cambio interbancario venta PEN/USD (serie PD04638PD) | BCRP | API pública sin autenticación |
 | Supply | Demanda semanal Aceites & Grasas Alicorp | Simulado calibrado con BCRP | Incluido en notebook |
 
 ### API BCRP — acceso directo
@@ -37,18 +37,19 @@
 ```python
 import urllib.request, json
 
-serie = 'PD04637PD'  # TC venta PEN/USD diario
-url   = f'https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{serie}/json/2018-1/2024-12/ing'
+serie = 'PD04638PD'  # TC interbancario venta PEN/USD diario
+url   = f'https://estadisticas.bcrp.gob.pe/estadisticas/series/api/{serie}/json/2018-1-1/2024-12-31'
 
 with urllib.request.urlopen(url) as r:
     data = json.loads(r.read())
 
 records = data['periods']
 # Otras series útiles del BCRP:
-#   PD04638PD — TC compra PEN/USD
-#   PN01210PM — IPC mensual Lima
-#   PN01288PM — IPC alimentos
-#   PD04649XD — Índice de volatilidad cambiaria
+#   PD04637PD — TC interbancario compra PEN/USD (diario)
+#   PN01210PM — Tipo de cambio bancario promedio mensual (S/ por US$)
+#   PN38705PM — IPC Lima Metropolitana (mensual, índice Dic.2021=100)
+#   PN39445PM — IPC Alimentos y Bebidas (mensual, índice Dic.2021=100)
+#   PD38026MD — Índice General BVL (diario)
 ```
 
 En el notebook: la celda de datos intenta la API automáticamente. Si no hay internet, usa la simulación calibrada.
