@@ -7,12 +7,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO, sin_calendario
 
 ID, NOMBRE = "QNT-03", "HMM · regímenes ocultos"
 ORIGEN = "notebook 03_HMM_Regime_Switching/1_Finance_Concept_HMM"
 PREGUNTA = "¿La serie alterna entre calma y tensión, y en qué régimen está hoy?"
 
+REMEDIO = "se quita el patrón de calendario (mediana de cada mes o trimestre) antes de buscar regímenes"
 MIN_OBS = 30
 N_SEMILLAS = 10
 N_ITER = 250
@@ -216,8 +217,8 @@ def _formatear_fechas(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
-    r = ds.retornos()
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
+    r = sin_calendario(ds.retornos(), ds.periodo) if corregido else ds.retornos()
     T = len(r)
     if T < MIN_OBS:
         raise NoAplica(f"{T} variaciones, se requieren al menos {MIN_OBS} para estimar HMM de 2 estados.")

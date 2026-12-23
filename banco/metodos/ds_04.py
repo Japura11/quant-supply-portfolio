@@ -13,6 +13,8 @@ ID, NOMBRE = "DS-04", "Conformal · intervalos con garantía"
 ORIGEN = "notebook 04_DS04_Conformal_Prediction/1_Finance_Concept"
 PREGUNTA = "¿Qué banda cubre el 90% de los errores futuros sin asumir normalidad?"
 
+REMEDIO = ("el error se mide en % del pronóstico y la calibración avanza con cada dato nuevo (ventana móvil), "
+           "para seguir a una serie que cambia de escala")
 MIN_OBS = 60
 ALPHA = 0.10  # cobertura objetivo 90%
 
@@ -49,7 +51,7 @@ def _formatear_fechas(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
     y = ds.serie.dropna()
     n = len(y)
     if n < MIN_OBS:
@@ -86,12 +88,18 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     k_orden = int(np.ceil((n_cal + 1) * (1.0 - ALPHA)))
     q_hat = float(puntajes_ord[min(k_orden, n_cal) - 1])
 
-    lb = pred_test - q_hat
-    ub = pred_test + q_hat
+    margen = np.full(n_test, q_hat)
+    if corregido:
+        rel = np.abs(np.concatenate((y_cal, y_test)) - np.concatenate((pred_cal, pred_test))) / np.abs(np.concatenate((pred_cal, pred_test)))
+        # para el día t solo se usan los n_cal errores anteriores a t
+        margen = np.array([np.sort(rel[t : t + n_cal])[min(k_orden, n_cal) - 1] for t in range(n_test)]) * np.abs(pred_test)
+        q_hat = float(np.median(margen))
+    lb = pred_test - margen
+    ub = pred_test + margen
     dentro = (y_test >= lb) & (y_test <= ub)
     aciertos = int(np.sum(dentro))
     cobertura = aciertos / n_test
-    ancho_medio = 2.0 * q_hat
+    ancho_medio = 2.0 * float(np.mean(margen))
 
     # Banda binomial al 95% para cobertura objetivo 0.90 en n_test ensayos
     k_lo = int(stats.binom.ppf(0.025, n_test, 1.0 - ALPHA))

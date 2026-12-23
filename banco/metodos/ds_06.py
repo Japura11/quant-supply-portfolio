@@ -6,7 +6,7 @@ import math
 import matplotlib.pyplot as plt
 import numpy as np
 
-from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE
+from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE, NoAporta
 
 ID, NOMBRE = "DS-06", "Bayesiano jerárquico"
 ORIGEN = "Empirical Bayes normal-normal (numpy/scipy)"
@@ -94,9 +94,9 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     if not (math.isfinite(rmse_obs_eb) and math.isfinite(rmse_obs_suelta)):
         raise Falla("El modelo jerárquico produjo errores fuera de muestra no finitos.")
     if rmse_obs_eb < rmse_obs_suelta and rmse_grp_eb > 0.98 * rmse_grp_suelta:
-        raise Falla(f"Empate: encoger los grupos baja el error solo {100 * (1 - rmse_grp_eb / rmse_grp_suelta):.1f}% (pide 2%). Las medias sueltas bastan.")
+        raise NoAporta(f"Empate: encoger los grupos baja el error solo {100 * (1 - rmse_grp_eb / rmse_grp_suelta):.1f}% (pide 2%). Las medias sueltas bastan.")
     if rmse_obs_eb >= rmse_obs_suelta:
-        raise Falla(
+        raise NoAporta(
             f"La contracción ({encog_medio_pct:.0f}%) no mejoró a las medias sueltas en la segunda mitad: "
             f"RMSE por grupo {rmse_grp_eb:.3f} vs {rmse_grp_suelta:.3f} {unidad_ret} "
             f"(obs. {rmse_obs_eb:.3f} vs {rmse_obs_suelta:.3f})."

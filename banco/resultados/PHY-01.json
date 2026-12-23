@@ -1342,7 +1342,7 @@
     "FFT calculada sobre el logaritmo sin tendencia lineal; STL en escala original."
    ],
    "grafico": "PHY-01__pbi_mensual.png",
-   "segundos": 0.5
+   "segundos": 0.29
   },
   {
    "metodo": "PHY-01",
@@ -1354,21 +1354,21 @@
   {
    "metodo": "PHY-01",
    "dataset": "tipo_cambio",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Pico espectral en 13.5 meses (p = 0.0346) no se traduce en estacionalidad estable en STL (Fs = 0.04 < 0.15).",
-   "segundos": 0.03
+   "segundos": 0.02
   },
   {
    "metodo": "PHY-01",
    "dataset": "ipc_lima",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Pico espectral en 4.0 meses (p = 0.0061) no se traduce en estacionalidad estable en STL (Fs = 0.11 < 0.15).",
-   "segundos": 0.03
+   "segundos": 0.02
   },
   {
    "metodo": "PHY-01",
    "dataset": "tasa_interbancaria",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Pico espectral en 67.7 meses (p = 0.0328) no se traduce en estacionalidad estable en STL (Fs = 0.00 < 0.15).",
    "segundos": 0.02
   },
@@ -2722,7 +2722,7 @@
     "FFT calculada sobre el logaritmo sin tendencia lineal; STL en escala original."
    ],
    "grafico": "PHY-01__importaciones_fob.png",
-   "segundos": 0.45
+   "segundos": 0.31
   },
   {
    "metodo": "PHY-01",
@@ -3276,7 +3276,7 @@
     "FFT calculada sobre el logaritmo sin tendencia lineal; STL en escala original."
    ],
    "grafico": "PHY-01__pbi_trimestral.png",
-   "segundos": 0.38
+   "segundos": 0.26
   }
  ]
 }

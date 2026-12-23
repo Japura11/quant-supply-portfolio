@@ -5,16 +5,12 @@ const { datos, metricas } = celda("DS-08", "importaciones_fob");
 const FECHAS = datos.fechas_prueba.map((f) => f.slice(0, 7));
 const N = FECHAS.length;
 
-// Existencias tras el pedido, despejadas del costo del mes: costo = 4 por pedir + 5 por unidad faltante.
-// El primer mes ninguna regla pide (arranca con 10). Los costos salen de banco/metodos/ds_08.py y del aviso de la corrida.
-const PEDIR = 4, FALTA = 5;
-const tener = (acum) => datos.demanda_norm.map((d, i) => {
-  const costo = acum[i] - (i ? acum[i - 1] : 0);
-  return Math.round(10 * (d - (costo - (i ? PEDIR : 0)) / FALTA)) / 10;
-});
-const REGLA = tener(datos.costo_acum_ss);
-const APRENDIDA = tener(datos.costo_acum_rl);
-if (REGLA.slice(1).some((x) => x !== datos.S_opt)) throw new Error("DS-08: las existencias despejadas no coinciden con S");
+// Todo se dibuja respecto al promedio de los 12 meses previos (= 10 unidades): así la regla s,S queda fija en la escala.
+const relativo = (serie) => serie.map((x, i) => Math.round((10 * x) / datos.factor_nivel[i]) / 10);
+const REGLA = relativo(datos.disponible_ss);
+const APRENDIDA = relativo(datos.disponible_rl);
+if (REGLA.slice(1).some((x) => x !== datos.S_opt)) throw new Error("DS-08: la regla no llena hasta S");
+const vacios = (serie) => serie.filter((x) => x < 1e-6).length;
 
 const W = 640;
 const H = 420;
@@ -97,23 +93,23 @@ const B = { x: -122, y: -50, w: 246, d: 104, r: 8 };
 const P = k.fitProjection([...k.boxCorners(B, -17, 0), [-60, -20, 128], [-60, -40, 120]], W, H, { pad: 34, azimuth: 52, elevation: 30 });
 const C = {
   n: N, ini: N - 1, salto: 12, pausa: 2.8, tau: 0.16,
-  paradas: [0, 5, 15, 26, 38, 41, 50, N - 1],
-  fechas: FECHAS, dem: datos.demanda_norm, regla: REGLA, apr: APRENDIDA,
+  paradas: [0, 7, 18, 30, 40, 47, 51, N - 1],
+  fechas: FECHAS, dem: relativo(datos.demanda_norm), regla: REGLA, apr: APRENDIDA,
   costoR: datos.costo_acum_ss, costoA: datos.costo_acum_rl,
   piso: 6, uni: 3, bodegas: [-94, -54], fondo: -28,
-  eje: [56, -10, 76], brazo: 40, giro: 14 / 150,
+  eje: [56, -10, 76], brazo: 40, giro: 14 / 23,
   disco: [92, 34],
 };
 C.fx = [-100, 100].map((x) => k.iso([x, 10, 0], P)[0] / W);
 
 function texto(C, i) {
   const a = C.costoR[i] - C.costoA[i];
-  return C.fechas[i] + " · demanda " + C.dem[i].toFixed(1) + " · hay " + C.regla[i] + " y " + C.apr[i] + " · ahorro " + a.toFixed(0).replace("-", "−");
+  return C.fechas[i] + " · demanda " + C.dem[i].toFixed(1) + " · hay " + C.regla[i] + " y " + C.apr[i] + " · a favor de la " + (a >= 0 ? "aprendida " : "fija ") + Math.abs(a).toFixed(1);
 }
 // Estado: existencias de ambas bodegas, demanda, dos costos, compuerta, mes. Primero se vacía, luego llega el pedido.
 function meta(C, i, t) {
   const vacia = t < 0.6;
-  return [vacia ? 0 : C.regla[i], vacia ? 0 : C.apr[i], C.dem[i], C.costoR[i] / 100, C.costoA[i] / 100, t > 0.5 && t < 1.3 && i > 0 ? 1 : 0, i % 12];
+  return [vacia ? 0 : C.regla[i], vacia ? 0 : C.apr[i], C.dem[i], C.costoR[i] / 25, C.costoA[i] / 25, t > 0.5 && t < 1.3 && i > 0 ? 1 : 0, i % 12];
 }
 
 function escena(K, P, C, v) {
@@ -140,7 +136,7 @@ function escena(K, P, C, v) {
 
   // Balanza: el brazo gira según la diferencia de costo acumulado; baja el lado más caro
   const [ex, ey, ez] = C.eje;
-  const g = ((v[3] - v[4]) * 100 * C.giro * Math.PI) / 180;
+  const g = ((v[3] - v[4]) * 25 * C.giro * Math.PI) / 180;
   const en = (a, b) => [ex + a * Math.cos(g) - b * Math.sin(g), ez + a * Math.sin(g) + b * Math.cos(g)];
   const plato = (lado, costo) => {
     const [x, z] = en(lado * C.brazo, 0);
@@ -369,7 +365,7 @@ const tarima = (x, n) => [
 const m = metricas;
 const svg = k.figureSvg({
   width: W, height: H,
-  label: `Almacén en miniatura con una tolva, dos bodegas y una balanza. La regla fija pide al bajar de ${datos.s_opt} y llena hasta ${datos.S_opt}; la otra bodega sigue una regla aprendida. La balanza se inclina hacia la regla fija porque acumula más costo.`,
+  label: `Almacén en miniatura con una tolva, dos bodegas y una balanza. La regla fija pide al bajar de ${datos.s_opt} y llena hasta ${datos.S_opt}; la otra bodega sigue una regla aprendida. La balanza termina casi pareja: las dos cuestan lo mismo.`,
   body: [base(B), nave, capa("bodega0"), muro, capa("bodega1"), techo, guias, capa("compuerta"), tolva, mastil, pilares, capa("demanda"), tarima(-96, 4), tarima(-52, 5), pie, placaFiel, capa("platoR"), capa("platoA"), capa("brazo"), capa("fiel"), calendario, capa("mes"), placa(24, 34, 40, 12)],
 });
 
@@ -386,7 +382,7 @@ guardar("DS-08", {
       { mark: "flat", label: "Bodega derecha: regla aprendida por prueba y error" },
       { mark: "edge", label: "Travesaño: demanda del mes" },
     ],
-    caption: `Cada mes la tolva repone las dos bodegas y el travesaño marca la demanda: el espacio vacío debajo de él es lo que faltó. La balanza pesa el costo acumulado de cada regla (guardar, quedarse corto y pedir). Con las importaciones FOB como demanda, en unidades donde 10 es el promedio de los meses de aprendizaje, de ${FECHAS[0]} a ${FECHAS[N - 1]} (${N} meses): la regla aprendida cuesta ${m["Costo medio RL (prueba)"].toFixed(2)} por mes contra ${m["Costo medio (s,S) (prueba)"].toFixed(2)}, un ${m["Ahorro vs (s,S) (%)"]} % menos. Ojo: la demanda creció y ambas bodegas terminan vacías todos los meses; la aprendida atiende ${m["Nivel de servicio RL (%)"]} % y la fija ${m["Nivel de servicio (s,S) (%)"]} %.`,
+    caption: `Cada mes la tolva repone las dos bodegas y el travesaño marca la demanda: si queda por encima de las existencias, faltó mercadería. La balanza pesa el costo acumulado de cada regla (guardar, quedarse corto y pedir). La demanda son las importaciones FOB de ${FECHAS[0]} a ${FECHAS[N - 1]} (${N} meses), medidas contra el promedio de los 12 meses previos, que vale 10. Es un empate: la aprendida cuesta ${m["Costo medio RL (prueba)"].toFixed(2)} por mes y la fija ${m["Costo medio (s,S) (prueba)"].toFixed(2)}. La aprendida atiende ${m["Nivel de servicio RL (%)"].toFixed(1)} % de la demanda y la fija ${m["Nivel de servicio (s,S) (%)"].toFixed(1)} %; cierran sin stock ${vacios(datos.inventario_rl)} y ${vacios(datos.inventario_ss)} meses. La regla simple basta.`,
     body: marco(svg, "Almacén con balanza: las flechas recorren los meses de prueba"),
   }),
   live: vivo(poliedro, prismaY, mano, meta, texto, escena),

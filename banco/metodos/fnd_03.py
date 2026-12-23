@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE
+from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE, NoAporta
 
 ID, NOMBRE = "FND-03", "Shannon · entropía"
 ORIGEN = "entropía discreta Miller-Madow en numpy"
@@ -85,7 +85,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     p_perm = float((1 + np.sum(mi_perms >= mi_plug)) / (n_perm + 1))
 
     if p_perm >= 0.05 or mi_mm <= 0.0:
-        raise Falla(
+        raise NoAporta(
             f"El {unidad_s} anterior no ayuda a predecir el siguiente más que el azar: "
             f"reducción de incertidumbre = {ayuda_pct:.1f}% (MI = {mi_mm:.4f} bits, p = {p_perm:.3f} en 500 permutaciones)."
         )

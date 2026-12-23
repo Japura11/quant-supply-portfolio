@@ -31,7 +31,11 @@ def _escala_robusta(x: np.ndarray) -> tuple[float, float]:
     return med, escala
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
+REMEDIO = ("en vez de marcar siempre el 2.5% de las fechas, marca solo los puntajes que se separan del resto "
+           "(mediana + 5 desviaciones robustas)")
+
+
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
     n_total = len(ds.serie)
     if n_total < 100:
         raise NoAplica(f"{n_total} datos, pide mínimo 100 para estimar Isolation Forest y volatilidad local.")
@@ -71,6 +75,10 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     puntaje = -iso.score_samples(x_mat)  # mayor puntaje = más anómalo
     umbral = float(-iso.offset_)
     es_anom = iso.predict(x_mat) == -1
+    if corregido:
+        med_p, esc_p = _escala_robusta(puntaje)
+        umbral = med_p + 5.0 * esc_p
+        es_anom = puntaje > umbral
 
     n_anom = int(np.sum(es_anom))
     if n_anom == 0:
@@ -93,7 +101,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     z_max = float(z_rob[idx_max])
 
     titular = (
-        f"Detectó {n_anom} shocks atípicos ({100*coincidencia:.0f}% con |z| > 3); "
+        f"Detectó {n_anom} shock{'s' if n_anom > 1 else ''} atípico{'s' if n_anom > 1 else ''} ({100*coincidencia:.0f}% con |z| > 3); "
         f"el mayor ocurrió el {fecha_max} (z = {z_max:+.1f})."
     )
 

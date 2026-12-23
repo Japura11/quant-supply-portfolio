@@ -352,7 +352,7 @@
     "Cobertura conservadora (100.0% > 98.0%): el tramo de calibración fue más volátil que el de prueba."
    ],
    "grafico": "DS-04__pbi_mensual.png",
-   "segundos": 0.4
+   "segundos": 0.29
   },
   {
    "metodo": "DS-04",
@@ -702,7 +702,7 @@
     "Cobertura conservadora (100.0% > 98.0%): el tramo de calibración fue más volátil que el de prueba."
    ],
    "grafico": "DS-04__produccion_manufacturera.png",
-   "segundos": 0.38
+   "segundos": 0.3
   },
   {
    "metodo": "DS-04",
@@ -1055,7 +1055,7 @@
    },
    "avisos": [],
    "grafico": "DS-04__tipo_cambio.png",
-   "segundos": 0.36
+   "segundos": 0.31
   },
   {
    "metodo": "DS-04",
@@ -1408,7 +1408,7 @@
    },
    "avisos": [],
    "grafico": "DS-04__ipc_lima.png",
-   "segundos": 0.47
+   "segundos": 0.31
   },
   {
    "metodo": "DS-04",
@@ -1763,7 +1763,7 @@
     "Cobertura conservadora (100.0% > 98.1%): el tramo de calibración fue más volátil que el de prueba."
    ],
    "grafico": "DS-04__tasa_interbancaria.png",
-   "segundos": 0.38
+   "segundos": 0.28
   },
   {
    "metodo": "DS-04",
@@ -2116,7 +2116,7 @@
    },
    "avisos": [],
    "grafico": "DS-04__cobre_lme.png",
-   "segundos": 0.44
+   "segundos": 0.42
   },
   {
    "metodo": "DS-04",
@@ -2464,14 +2464,16 @@
    },
    "avisos": [],
    "grafico": "DS-04__importaciones_fob.png",
-   "segundos": 0.42
+   "segundos": 0.34
   },
   {
    "metodo": "DS-04",
    "dataset": "bvl_diario",
+   "primer_intento": "Cobertura en prueba 48.9% (181/370) cae por debajo de la banda binomial 95% (≥86.8% para objetivo 90%): la serie cambió de comportamiento y se rompe la intercambiabilidad.",
+   "remedio": "el error se mide en % del pronóstico y la calibración avanza con cada dato nuevo (ventana móvil), para seguir a una serie que cambia de escala",
    "estado": "falla",
-   "motivo": "Cobertura en prueba 48.9% (181/370) cae por debajo de la banda binomial 95% (≥86.8% para objetivo 90%): la serie cambió de comportamiento y se rompe la intercambiabilidad.",
-   "segundos": 0.0
+   "motivo": "Cobertura en prueba 79.5% (294/370) cae por debajo de la banda binomial 95% (≥86.8% para objetivo 90%): la serie cambió de comportamiento y se rompe la intercambiabilidad.",
+   "segundos": 0.01
   },
   {
    "metodo": "DS-04",
@@ -2638,7 +2640,7 @@
    },
    "avisos": [],
    "grafico": "DS-04__pbi_trimestral.png",
-   "segundos": 0.41
+   "segundos": 0.33
   }
  ]
 }

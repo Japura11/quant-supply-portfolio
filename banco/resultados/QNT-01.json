@@ -21,7 +21,7 @@
   {
    "metodo": "QNT-01",
    "dataset": "tipo_cambio",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Ventaja no distinguible del azar (t = -0.02, pide 1.65): Sharpe 0.19 vs 0.12, retorno +3.8% vs +3.4% de comprar y mantener, 11 operaciones.",
    "segundos": 0.01
   },
@@ -42,7 +42,7 @@
   {
    "metodo": "QNT-01",
    "dataset": "cobre_lme",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "No supera a comprar y mantener fuera de muestra (costo 0.1%): Sharpe estrategia = 0.55 vs B&H = 0.75; retorno +43.4% vs +118.1% en 9 operaciones.",
    "segundos": 0.01
   },
@@ -56,7 +56,7 @@
   {
    "metodo": "QNT-01",
    "dataset": "bvl_diario",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "No supera a comprar y mantener fuera de muestra (costo 0.1%): Sharpe estrategia = 0.51 vs B&H = 1.15; retorno +15.7% vs +64.8% en 77 operaciones.",
    "segundos": 0.01
   },

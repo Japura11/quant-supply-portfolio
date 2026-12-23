@@ -42,6 +42,15 @@ def _elegir_serie(ds: Dataset) -> tuple[pd.Series, str, str]:
     return r, unidad_ret, "retornos"
 
 
+REMEDIO = ("se quita la inercia antes de buscar quiebres: autocorrelación estimada con diferencias, que un salto de nivel no "
+           "distorsiona (Chakar y otros, 2017)")
+
+
+def _inercia(x: np.ndarray) -> float:
+    d1, d2 = np.abs(np.diff(x)), np.abs(x[2:] - x[:-2])
+    return float(np.clip(np.median(d2) ** 2 / max(np.median(d1) ** 2, 1e-12) - 1.0, -0.95, 0.99))
+
+
 def _precomputar(z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     cs = np.concatenate(([0.0], np.cumsum(z)))
     cs2 = np.concatenate(([0.0], np.cumsum(z * z)))
@@ -127,7 +136,7 @@ def _formatear_fechas(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
     y, unidad_y, transformacion = _elegir_serie(ds)
     n = len(y)
     min_size = 21 if ds.frecuencia == "D" else (4 if ds.frecuencia == "QS" else 6)
@@ -140,7 +149,13 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     if not np.isfinite(std_y) or std_y <= 0:
         raise NoAplica("Serie constante: sin variación para detectar cambios de régimen.")
 
-    z = (vals - float(np.mean(vals))) / std_y
+    phi = _inercia(vals) if corregido else 0.0
+    if corregido:   # se segmenta la parte nueva de cada dato; los tramos se describen con la serie original
+        nuevo = vals[1:] - phi * vals[:-1]
+        y, vals, n = y.iloc[1:], vals[1:], n - 1
+        z = (nuevo - float(np.mean(nuevo))) / float(np.std(nuevo, ddof=0))
+    else:
+        z = (vals - float(np.mean(vals))) / std_y
     # Corrección al notebook: BIC para media + varianza + ubicación del quiebre usa p=3
     pen_bic = 3.0 * float(np.log(n))
 

@@ -7,7 +7,7 @@ import numpy as np
 from scipy import stats
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO, NoAporta
 
 ID, NOMBRE = "QNT-10", "Backtest walk-forward"
 ORIGEN = "notebook 10_Backtesting_Framework/1_Finance_Backtesting + 00_Diagnostico/diagnostico/backtest.py"
@@ -181,7 +181,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     mejora_pct = (1.0 - mase_ets / mase_base) * 100.0 if mase_base > 0 else 0.0
 
     if mase_ets >= mase_base or p_dm >= 0.05:
-        raise Falla(
+        raise NoAporta(
             f"{nombre_ets} no supera de forma significativa al {nombre_base} en {k} orígenes (h={h} {unidad_h}): "
             f"MASE ETS = {mase_ets:.2f} vs {nombre_base} = {mase_base:.2f} "
             f"(ing. estacional = {mase_sn:.2f}, ingenuo = {mase_nv:.2f}); "

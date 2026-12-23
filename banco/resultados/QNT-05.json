@@ -56,7 +56,7 @@
   {
    "metodo": "QNT-05",
    "dataset": "bvl_diario",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "HAR-RV no mejora a la media móvil de 22 días fuera de muestra: MSE HAR = 0.8621 vs MA(22) = 0.8555 (-0.8%); QLIKE HAR = 1.0064 vs MA(22) = 1.0041.",
    "segundos": 0.01
   },

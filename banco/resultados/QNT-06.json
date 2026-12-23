@@ -7,16 +7,20 @@
   {
    "metodo": "QNT-06",
    "dataset": "pbi_mensual",
+   "primer_intento": "Ajuste log-log DFA poco lineal: R² = 0.861 (se exige > 0.95); H = 0.239 no es confiable.",
+   "remedio": "el patrón de calendario se quita con medianas y los meses extremos se recortan a 5 desviaciones robustas, para que 2020 no domine la escala",
    "estado": "falla",
-   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.861 (se exige > 0.95); H = 0.239 no es confiable.",
-   "segundos": 0.0
+   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.946 (se exige > 0.95); H = 0.411 no es confiable.",
+   "segundos": 0.01
   },
   {
    "metodo": "QNT-06",
    "dataset": "produccion_manufacturera",
+   "primer_intento": "Ajuste log-log DFA poco lineal: R² = 0.908 (se exige > 0.95); H = 0.192 no es confiable.",
+   "remedio": "el patrón de calendario se quita con medianas y los meses extremos se recortan a 5 desviaciones robustas, para que 2020 no domine la escala",
    "estado": "falla",
-   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.908 (se exige > 0.95); H = 0.192 no es confiable.",
-   "segundos": 0.0
+   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.943 (se exige > 0.95); H = 0.201 no es confiable.",
+   "segundos": 0.01
   },
   {
    "metodo": "QNT-06",
@@ -492,7 +496,7 @@
     "Muestra moderada (202 datos): el intervalo de barajado es más amplio."
    ],
    "grafico": "QNT-06__tipo_cambio.png",
-   "segundos": 0.74
+   "segundos": 0.68
   },
   {
    "metodo": "QNT-06",
@@ -968,7 +972,7 @@
     "Muestra moderada (202 datos): el intervalo de barajado es más amplio."
    ],
    "grafico": "QNT-06__ipc_lima.png",
-   "segundos": 0.83
+   "segundos": 0.69
   },
   {
    "metodo": "QNT-06",
@@ -1445,7 +1449,7 @@
     "Muestra moderada (202 datos): el intervalo de barajado es más amplio."
    ],
    "grafico": "QNT-06__tasa_interbancaria.png",
-   "segundos": 0.77
+   "segundos": 0.64
   },
   {
    "metodo": "QNT-06",
@@ -1921,14 +1925,16 @@
     "Muestra moderada (202 datos): el intervalo de barajado es más amplio."
    ],
    "grafico": "QNT-06__cobre_lme.png",
-   "segundos": 1.05
+   "segundos": 0.6
   },
   {
    "metodo": "QNT-06",
    "dataset": "importaciones_fob",
+   "primer_intento": "Ajuste log-log DFA poco lineal: R² = 0.940 (se exige > 0.95); H = 0.412 no es confiable.",
+   "remedio": "el patrón de calendario se quita con medianas y los meses extremos se recortan a 5 desviaciones robustas, para que 2020 no domine la escala",
    "estado": "falla",
-   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.940 (se exige > 0.95); H = 0.412 no es confiable.",
-   "segundos": 0.0
+   "motivo": "Ajuste log-log DFA poco lineal: R² = 0.941 (se exige > 0.95); H = 0.410 no es confiable.",
+   "segundos": 0.01
   },
   {
    "metodo": "QNT-06",
@@ -2500,7 +2506,7 @@
     "Se quitaron errores de la fuente: 21/06/2024 (22,521, entre 29,858 y 30,059)"
    ],
    "grafico": "QNT-06__bvl_diario.png",
-   "segundos": 1.07
+   "segundos": 0.72
   },
   {
    "metodo": "QNT-06",

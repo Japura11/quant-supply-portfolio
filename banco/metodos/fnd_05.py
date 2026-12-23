@@ -7,12 +7,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE
+from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE, sin_calendario, NoAporta
 
 ID, NOMBRE = "FND-05", "Laplace · teorema del límite"
 ORIGEN = "bootstrap de bloques en numpy/scipy"
 PREGUNTA = "¿Desde cuántos períodos agregados (lead time k) sirve la fórmula normal del stock de seguridad?"
 
+REMEDIO = "se quita el patrón de calendario, que es previsible: el stock de seguridad solo debe cubrir la sorpresa"
 KS = [1, 2, 5, 10, 30]
 Z95 = 1.6448536269514722
 
@@ -28,12 +29,12 @@ def _bootstrap_medias(ret: np.ndarray, k: int, bloque: int, n_boot: int, rng: np
     return ret[idx].mean(axis=1)
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
     n_total = len(ds.serie)
     if n_total < 100:
         raise NoAplica(f"{n_total} datos, pide mínimo 100 para evaluar agregaciones por bloques hasta k = 30.")
 
-    ret = ds.retornos().to_numpy(dtype=float)
+    ret = (sin_calendario(ds.retornos(), ds.periodo) if corregido else ds.retornos()).to_numpy(dtype=float)
     if float(np.std(ret, ddof=1)) <= 1e-12:
         raise NoAplica("Los retornos son constantes (desviación = 0): no hay distribución que converja.")
 
@@ -82,7 +83,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
             break
 
     if k_normal is None:
-        raise Falla(
+        raise (NoAporta if corregido else Falla)(
             f"Ni promediando k = 30 {unidad_t} sirve la fórmula normal de stock de seguridad "
             f"(asimetría = {asims[-1]:+.2f}, curtosis exc. = {curts[-1]:+.2f}, error SS normal = {errs_ss[-1]:.1f}%): "
             "usar cuantiles empíricos o EVT."

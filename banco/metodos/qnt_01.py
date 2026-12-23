@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO, NoAporta
 
 ID, NOMBRE = "QNT-01", "RSI, MACD y Bollinger"
 ORIGEN = "notebook 01_RSI_MACD_Demand/1_Finance_Concept"
@@ -104,7 +104,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     pct_invertido = float(pos_oos.mean() * 100.0)
 
     if sharpe_est <= sharpe_bh:
-        raise Falla(
+        raise NoAporta(
             f"No supera a comprar y mantener fuera de muestra (costo 0.1%): "
             f"Sharpe estrategia = {sharpe_est:.2f} vs B&H = {sharpe_bh:.2f}; "
             f"retorno {ret_tot_est:+.1f}% vs {ret_tot_bh:+.1f}% en {n_ops} operaciones."
@@ -113,7 +113,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     ventaja = ret_est - ret_oos
     t_vent = float(ventaja.mean() / (ventaja.std(ddof=1) / np.sqrt(len(ventaja)))) if ventaja.std(ddof=1) > 0 else 0.0
     if t_vent < 1.65:
-        raise Falla(
+        raise NoAporta(
             f"Ventaja no distinguible del azar (t = {t_vent:.2f}, pide 1.65): Sharpe {sharpe_est:.2f} vs {sharpe_bh:.2f}, "
             f"retorno {ret_tot_est:+.1f}% vs {ret_tot_bh:+.1f}% de comprar y mantener, {n_ops} operaciones."
         )

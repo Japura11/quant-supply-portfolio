@@ -448,7 +448,7 @@
     "Fuera de la componente de PBI mensual (sin enlace Holm p<0.05): Tipo cambio, Cobre LME."
    ],
    "grafico": "PHY-05__pbi_mensual.png",
-   "segundos": 0.4
+   "segundos": 0.43
   },
   {
    "metodo": "PHY-05",

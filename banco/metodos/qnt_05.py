@@ -8,7 +8,7 @@ import pandas as pd
 import statsmodels.api as sm
 from statsmodels.stats.diagnostic import acorr_ljungbox
 
-from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO, NoAporta
 
 ID, NOMBRE = "QNT-05", "HAR-RV"
 ORIGEN = "notebook 05_HAR_RV/1_Finance_Concept_HAR_RV"
@@ -95,7 +95,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     diff_qlike = qlike_ma22 - qlike_har  # > 0 favorece a HAR
 
     if mse_har >= mse_ma22:
-        raise Falla(
+        raise NoAporta(
             f"HAR-RV no mejora a la media móvil de 22 días fuera de muestra: "
             f"MSE HAR = {mse_har:.4f} vs MA(22) = {mse_ma22:.4f} ({mejora_mse:+.1f}%); "
             f"QLIKE HAR = {qlike_har:.4f} vs MA(22) = {qlike_ma22:.4f}."

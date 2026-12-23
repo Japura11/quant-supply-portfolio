@@ -8,12 +8,14 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO, sin_calendario
 
 ID, NOMBRE = "QNT-06", "Hurst · memoria"
 ORIGEN = "notebook 06_Hurst_Exponent/1_Finance_Concept_Hurst_Exponent"
 PREGUNTA = "¿Los movimientos se sostienen, se corrigen o no tienen memoria?"
 
+REMEDIO = ("el patrón de calendario se quita con medianas y los meses extremos se recortan a 5 desviaciones robustas, "
+           "para que 2020 no domine la escala")
 MIN_OBS = 100
 N_PERM = 200
 R2_MIN = 0.95
@@ -89,7 +91,7 @@ def _formatear_fechas(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
     r = ds.retornos()
     n = len(r)
     if n < MIN_OBS:
@@ -102,6 +104,12 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
         x = r - r.groupby(r.index.quarter).transform("mean")
     else:
         x = r.copy()
+
+    if corregido:
+        x = sin_calendario(r, ds.periodo)
+        centro = float(x.median())
+        tope = 5.0 * 1.4826 * float((x - centro).abs().median())
+        x = x.clip(centro - tope, centro + tope)
 
     x_arr = x.to_numpy(dtype=float)
     std_x = float(np.std(x_arr, ddof=0))

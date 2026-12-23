@@ -2,7 +2,7 @@ export const datosDe = (ficha) => {
   const { datos } = ficha.celdas.find((c) => c.dataset === "importaciones_fob");
   const n = datos.demanda_norm.length;
   return {
-    demanda: datos.demanda_norm, acumRl: datos.costo_acum_rl, s: datos.s_opt, S: datos.S_opt,
+    demanda: datos.demanda_norm, factor: datos.factor_nivel, acumRl: datos.costo_acum_rl, s: datos.s_opt, S: datos.S_opt,
     costoRl: +(datos.costo_acum_rl[n - 1] / n).toFixed(2),
     ejeX: datos.fechas_prueba.map((f, i) => [i, f.slice(0, 4)]).filter(([i]) => datos.fechas_prueba[i].slice(5, 7) === "01"),
   };
@@ -18,7 +18,7 @@ export default () => ({
   title: "¿Una política aprendida pide mejor que una regla simple?",
   about: "Q-learning contra (s,S) · Importaciones FOB",
   variants: [{ name: "importaciones", label: "Importaciones FOB", defaults: { nivel: 11 } }],
-  controls: [{ id: "nivel", label: "Pedir hasta (S)", min: 7, max: 26, step: 1, unit: "unid." }],
+  controls: [{ id: "nivel", label: "Pedir hasta (S)", min: 10, max: 14, step: 1, unit: "unid." }],
   telemetry: [
     { id: "costoRegla", label: "Costo regla", formatSrc: "(s) => s.costoRegla.toFixed(2) + ' por mes'" },
     { id: "costoAprendido", label: "Costo aprendido", formatSrc: "(s) => s.costoAprendido.toFixed(2) + ' por mes'" },
@@ -26,25 +26,25 @@ export default () => ({
   ],
   steps: [
     paso("La regla", "¿Cómo decide pedir una regla simple?",
-      "La línea azul es la demanda mensual de importaciones, en unidades normalizadas. La regla (s,S) pide cuando el stock baja a seis unidades o menos, y pide hasta llegar a once. El stock es simulado a partir de la demanda real.",
+      "La línea azul es la demanda de cada mes contra el promedio de los 12 meses previos, que vale 10. La regla (s,S) pide cuando quedan 5 unidades o menos, y pide hasta llegar a 11. El stock es simulado.",
       { focus: ["demandaReal", "nivelS", "stock"], callouts: [{ target: "nivelS", label: "Nivel hasta donde se pide", place: "top" }] }),
     paso("Aprender", "¿Qué hace el método aprendido?",
       "Q-learning aprende por ensayo y error. Practica muchas veces con el primer 70% de los datos y elige cuánto pedir según el stock y el trimestre.",
       { focus: ["costoRl", "costo"], callouts: [{ target: "costoRl", label: "Costo del método aprendido", place: "top" }] }),
-    paso("El marcador", "¿Quién cuesta menos en los meses de prueba?",
-      "En los 61 meses de prueba, el aprendido cuesta 20.24 por mes y la regla 22.70, un ahorro de 10.8%. Los dos terminan cada mes con el almacén vacío: la demanda subió más de lo que vieron al entrenar.",
-      { sim: { nivel: 11 }, focus: ["costo", "demanda"] }),
-    paso("Más arriba", "¿Y si la regla pide hasta más arriba?",
-      "Si la regla pide hasta 16 unidades en vez de 11, su costo baja a 8.20 por mes y el servicio sube a 96.5%. El 11 se eligió con la demanda del entrenamiento, que era más baja.",
-      { sim: { nivel: 16 }, focus: ["costoSs", "nivelS", "stock"] }),
-    paso("Ahora tú", "Encuentra cuándo la regla vuelve a ganar",
-      "Sube el nivel S con el control. Mira la cifra de costo de la regla y compárala con la del aprendido.",
+    paso("El ajuste", "¿Por qué medir contra los últimos 12 meses?",
+      "En el primer intento las dos pedían cantidades fijas. La demanda subió de 10.0 a 14.7 y cerraban sin stock todos los meses. Al medir contra el promedio reciente, los pedidos crecen con la demanda: la regla cierra vacía 20 de 57 meses.",
+      { sim: { nivel: 11 }, focus: ["demandaReal", "stock"], callouts: [{ target: "stock", label: "Lo que sobra al cierre", place: "top" }] }),
+    paso("El marcador", "¿Quién cuesta menos?",
+      "Es un empate. El aprendido cuesta 6.33 por mes y la regla 6.34, un ahorro de 0.2%. El método pide al menos 2% para justificar el entrenamiento: aquí la regla simple basta.",
+      { sim: { nivel: 11 }, focus: ["costo", "costoRl", "costoSs"] }),
+    paso("Ahora tú", "¿Puede la regla ganarle al aprendido?",
+      "Mueve el nivel S con el control. Si es bajo, falta mercadería; si es alto, sobra. Busca el punto donde la regla cuesta menos.",
       {
-        sim: { nivel: 11 },
+        sim: { nivel: 14 },
         tryOut: {
-          prompt: "Sube S hasta que la regla cueste 20.23 o menos por mes, menos que el aprendido (20.24).",
-          checkSrc: "(sim) => sim.costoRegla <= 20.23",
-          successText: "Con S desde 12 la regla cuesta menos que el aprendido: 17.84 por mes con S en 12.",
+          prompt: "Encuentra el S con el que la regla cuesta 6.30 o menos por mes, menos que el aprendido (6.33).",
+          checkSrc: "(sim) => sim.costoRegla <= 6.3",
+          successText: "Con S en 12 la regla cuesta 6.27 por mes y atiende 99.6% de la demanda.",
         },
       }),
   ],

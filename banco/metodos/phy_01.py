@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from statsmodels.tsa.seasonal import STL
 
-from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, Falla, FONDO, NoAplica, SERIES, SUAVE, TEXTO, NoAporta
 
 ID, NOMBRE = "PHY-01", "Fourier y STL · ciclos"
 ORIGEN = "notebook 01_FOURIER (FFT + STL + prueba contra ruido rojo AR(1))"
@@ -97,7 +97,7 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     armonicos = [ds.periodo / k for k in (1, 2, 3, 4) if ds.periodo / k >= 2.0]
     es_armonico = any(abs(periodo_dom - a) <= max(1.0, 0.15 * a) for a in armonicos)
     if fs < 0.15:
-        raise Falla(
+        raise NoAporta(
             f"Pico espectral en {periodo_dom:.1f} {unidad_t} (p = {p_pico:.4f}) "
             f"no se traduce en estacionalidad estable en STL (Fs = {fs:.2f} < 0.15)."
         )

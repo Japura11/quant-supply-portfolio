@@ -1243,7 +1243,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0000): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__pbi_mensual.png",
-   "segundos": 0.53
+   "segundos": 0.38
   },
   {
    "metodo": "FND-04",
@@ -2484,7 +2484,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0000): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__produccion_manufacturera.png",
-   "segundos": 0.5
+   "segundos": 0.41
   },
   {
    "metodo": "FND-04",
@@ -3736,7 +3736,7 @@
     "Residuos autocorrelacionados (Durbin-Watson = 0.04): los errores estándar clásicos subestiman la incertidumbre; se usa inferencia HAC (maxlags = 4)."
    ],
    "grafico": "FND-04__tipo_cambio.png",
-   "segundos": 0.65
+   "segundos": 0.36
   },
   {
    "metodo": "FND-04",
@@ -4989,7 +4989,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0001): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__ipc_lima.png",
-   "segundos": 0.49
+   "segundos": 0.32
   },
   {
    "metodo": "FND-04",
@@ -6242,7 +6242,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0176): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__tasa_interbancaria.png",
-   "segundos": 0.54
+   "segundos": 0.31
   },
   {
    "metodo": "FND-04",
@@ -7494,7 +7494,7 @@
     "Residuos autocorrelacionados (Durbin-Watson = 0.04): los errores estándar clásicos subestiman la incertidumbre; se usa inferencia HAC (maxlags = 4)."
    ],
    "grafico": "FND-04__cobre_lme.png",
-   "segundos": 0.45
+   "segundos": 0.33
   },
   {
    "metodo": "FND-04",
@@ -8741,7 +8741,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0000): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__importaciones_fob.png",
-   "segundos": 0.45
+   "segundos": 0.48
   },
   {
    "metodo": "FND-04",
@@ -10277,7 +10277,7 @@
     "Se quitaron errores de la fuente: 21/06/2024 (22,521, entre 29,858 y 30,059)"
    ],
    "grafico": "FND-04__bvl_diario.png",
-   "segundos": 0.47
+   "segundos": 0.39
   },
   {
    "metodo": "FND-04",
@@ -10786,7 +10786,7 @@
     "Residuos no normales (Jarque-Bera p = 0.0000): la dispersión alrededor de la recta tiene colas pesadas."
    ],
    "grafico": "FND-04__pbi_trimestral.png",
-   "segundos": 0.41
+   "segundos": 0.33
   }
  ]
 }

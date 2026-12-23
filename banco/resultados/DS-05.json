@@ -198,7 +198,7 @@
    },
    "avisos": [],
    "grafico": "DS-05__pbi_mensual.png",
-   "segundos": 2.07
+   "segundos": 1.36
   },
   {
    "metodo": "DS-05",
@@ -394,14 +394,14 @@
    },
    "avisos": [],
    "grafico": "DS-05__produccion_manufacturera.png",
-   "segundos": 1.85
+   "segundos": 1.21
   },
   {
    "metodo": "DS-05",
    "dataset": "tipo_cambio",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Gradient Boosting no mejora a predecir la media histórica de variaciones: MAE 1.15 vs 1.07 % (MASE 0.83 vs ingenuo estacional 1.12).",
-   "segundos": 1.54
+   "segundos": 0.83
   },
   {
    "metodo": "DS-05",
@@ -597,7 +597,7 @@
    },
    "avisos": [],
    "grafico": "DS-05__ipc_lima.png",
-   "segundos": 1.81
+   "segundos": 1.16
   },
   {
    "metodo": "DS-05",
@@ -793,7 +793,7 @@
    },
    "avisos": [],
    "grafico": "DS-05__tasa_interbancaria.png",
-   "segundos": 1.73
+   "segundos": 1.28
   },
   {
    "metodo": "DS-05",
@@ -989,7 +989,7 @@
    },
    "avisos": [],
    "grafico": "DS-05__cobre_lme.png",
-   "segundos": 1.82
+   "segundos": 1.21
   },
   {
    "metodo": "DS-05",
@@ -1185,14 +1185,14 @@
    },
    "avisos": [],
    "grafico": "DS-05__importaciones_fob.png",
-   "segundos": 1.89
+   "segundos": 1.17
   },
   {
    "metodo": "DS-05",
    "dataset": "bvl_diario",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Gradient Boosting no mejora a predecir la media histórica de variaciones: MAE 1.30 vs 1.25 % (MASE 1.13 vs ingenuo estacional 1.61).",
-   "segundos": 5.19
+   "segundos": 3.06
   },
   {
    "metodo": "DS-05",

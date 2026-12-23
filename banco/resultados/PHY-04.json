@@ -65,7 +65,7 @@
    "dataset": "pbi_trimestral",
    "estado": "no aplica",
    "motivo": "El acumulado normalizado no forma una curva S de adopción: pico de ritmo en 96% del periodo, despegue pico/inicio = 1.76x (pide ≥1.30x) y cierre final/pico = 0.97 (pide ≤0.70 para saturación).",
-   "segundos": 0.0
+   "segundos": 0.01
   }
  ]
 }

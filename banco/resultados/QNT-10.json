@@ -312,21 +312,21 @@
     "Ventana expansiva con 10 orígenes no traslapados de horizonte h = 6 meses (comparado contra el ingenuo más fuerte: ingenuo estacional)."
    ],
    "grafico": "QNT-10__pbi_mensual.png",
-   "segundos": 1.32
+   "segundos": 1.62
   },
   {
    "metodo": "QNT-10",
    "dataset": "produccion_manufacturera",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "ETS(A,Ad,A) no supera de forma significativa al ingenuo estacional en 10 orígenes (h=6 meses): MASE ETS = 0.70 vs ingenuo estacional = 0.75 (ing. estacional = 0.75, ingenuo = 0.90); DM = 0.63, p = 0.266; gana en 50% de orígenes.",
-   "segundos": 1.06
+   "segundos": 1.33
   },
   {
    "metodo": "QNT-10",
    "dataset": "tipo_cambio",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "ETS(A,Ad,N) no supera de forma significativa al ingenuo en 10 orígenes (h=6 meses): MASE ETS = 0.65 vs ingenuo = 0.57 (ing. estacional = 0.93, ingenuo = 0.57); DM = -2.06, p = 0.978; gana en 20% de orígenes.",
-   "segundos": 0.3
+   "segundos": 0.35
   },
   {
    "metodo": "QNT-10",
@@ -636,7 +636,7 @@
     "Ventana expansiva con 10 orígenes no traslapados de horizonte h = 6 meses (comparado contra el ingenuo más fuerte: ingenuo)."
    ],
    "grafico": "QNT-10__ipc_lima.png",
-   "segundos": 1.41
+   "segundos": 1.61
   },
   {
    "metodo": "QNT-10",
@@ -951,9 +951,9 @@
   {
    "metodo": "QNT-10",
    "dataset": "cobre_lme",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "ETS(A,Ad,N) no supera de forma significativa al ingenuo en 10 orígenes (h=6 meses): MASE ETS = 0.61 vs ingenuo = 0.64 (ing. estacional = 1.29, ingenuo = 0.64); DM = 1.67, p = 0.050; gana en 70% de orígenes.",
-   "segundos": 0.3
+   "segundos": 0.44
   },
   {
    "metodo": "QNT-10",
@@ -1263,21 +1263,21 @@
     "Ventana expansiva con 10 orígenes no traslapados de horizonte h = 6 meses (comparado contra el ingenuo más fuerte: ingenuo)."
    ],
    "grafico": "QNT-10__importaciones_fob.png",
-   "segundos": 1.4
+   "segundos": 1.54
   },
   {
    "metodo": "QNT-10",
    "dataset": "bvl_diario",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "ETS(A,Ad,N) no supera de forma significativa al ingenuo en 12 orígenes (h=10 días): MASE ETS = 4.78 vs ingenuo = 4.69 (ing. estacional = 5.72, ingenuo = 4.69); DM = -0.48, p = 0.682; gana en 50% de orígenes.",
-   "segundos": 0.83
+   "segundos": 0.63
   },
   {
    "metodo": "QNT-10",
    "dataset": "pbi_trimestral",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "ETS(A,Ad,A) no supera de forma significativa al ingenuo estacional en 8 orígenes (h=4 trimestres): MASE ETS = 1.11 vs ingenuo estacional = 1.25 (ing. estacional = 1.25, ingenuo = 1.30); DM = 0.73, p = 0.237; gana en 62% de orígenes.",
-   "segundos": 0.65
+   "segundos": 0.8
   }
  ]
 }

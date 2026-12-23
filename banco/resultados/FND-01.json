@@ -835,7 +835,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__pbi_mensual.png",
-   "segundos": 0.32
+   "segundos": 0.24
   },
   {
    "metodo": "FND-01",
@@ -1668,7 +1668,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__produccion_manufacturera.png",
-   "segundos": 0.29
+   "segundos": 0.21
   },
   {
    "metodo": "FND-01",
@@ -2509,7 +2509,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__tipo_cambio.png",
-   "segundos": 0.28
+   "segundos": 0.19
   },
   {
    "metodo": "FND-01",
@@ -3350,7 +3350,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__ipc_lima.png",
-   "segundos": 0.32
+   "segundos": 0.19
   },
   {
    "metodo": "FND-01",
@@ -4191,7 +4191,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__tasa_interbancaria.png",
-   "segundos": 0.27
+   "segundos": 0.19
   },
   {
    "metodo": "FND-01",
@@ -5032,7 +5032,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__cobre_lme.png",
-   "segundos": 0.26
+   "segundos": 0.19
   },
   {
    "metodo": "FND-01",
@@ -5869,7 +5869,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__importaciones_fob.png",
-   "segundos": 0.28
+   "segundos": 0.19
   },
   {
    "metodo": "FND-01",
@@ -6221,7 +6221,7 @@
    },
    "avisos": [],
    "grafico": "FND-01__pbi_trimestral.png",
-   "segundos": 0.29
+   "segundos": 0.27
   }
  ]
 }

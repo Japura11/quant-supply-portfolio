@@ -8,12 +8,13 @@ import numpy as np
 import pandas as pd
 from statsmodels.stats.diagnostic import het_arch
 
-from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO
+from nucleo import BORDE, Dataset, FONDO, Falla, NoAplica, SERIES, SUAVE, TEXTO, sin_calendario
 
 ID, NOMBRE = "QNT-04", "GARCH · volatilidad condicional"
 ORIGEN = "notebook 04_GARCH_Volatility/1_Finance_Concept_GARCH · arch"
 PREGUNTA = "¿Cómo varía el riesgo en el tiempo y cuánto tarda en disiparse un choque?"
 
+REMEDIO = "se quita el patrón de calendario y los errores siguen una t de Student, que tolera meses extremos como abril de 2020"
 MIN_OBS = 50
 HORIZONTE = 30
 
@@ -42,8 +43,8 @@ def _formatear_fechas(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
 
 
-def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
-    r = ds.retornos()
+def correr(ds: Dataset, panel: dict[str, Dataset], corregido: bool = False) -> dict:
+    r = sin_calendario(ds.retornos(), ds.periodo) if corregido else ds.retornos()
     n = len(r)
     if n < MIN_OBS:
         raise NoAplica(f"{n} retornos, se requieren al menos {MIN_OBS} para estimar GARCH(1,1).")
@@ -64,14 +65,14 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     # Escala cómoda para SLSQP en arch (std entre 1 y 50); luego se regresa a escala original
     escala = 10.0 / std_r if (std_r < 1.0 or std_r > 50.0) else 1.0
     y_fit = r_arr * escala
-    modelo = arch_model(y_fit, mean="Constant", vol="Garch", p=1, q=1, dist="normal", rescale=False)
+    modelo = arch_model(y_fit, mean="Constant", vol="Garch", p=1, q=1, dist="t" if corregido else "normal", rescale=False)
     res = modelo.fit(disp="off", show_warning=False)
 
     opt = getattr(res, "optimization_result", None)
     nit = int(getattr(opt, "nit", 1)) if opt is not None else 1
     sv = None
     if res.convergence_flag != 0 or nit == 0:
-        sv = np.array([float(np.mean(y_fit)), max(float(np.var(y_fit)) * 0.05, 1e-4), 0.08, 0.87])
+        sv = np.array([float(np.mean(y_fit)), max(float(np.var(y_fit)) * 0.05, 1e-4), 0.08, 0.87] + ([8.0] if corregido else []))
         res = modelo.fit(starting_values=sv, disp="off", show_warning=False)
         opt = getattr(res, "optimization_result", None)
         nit = int(getattr(opt, "nit", 1)) if opt is not None else 1

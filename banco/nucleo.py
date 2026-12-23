@@ -13,6 +13,9 @@ Contrato de un método (banco/metodos/<id>.py, por ejemplo ds_02.py):
 
 - No cumple lo que el método pide (pocos datos, sin efecto ARCH, texto, grafo...): raise NoAplica("motivo con números").
 - El método corre pero su propio chequeo no pasa (no converge, residuos con estructura...): raise Falla("motivo con números").
+- El método corre bien y su respuesta es que aquí no agrega nada (no le gana a la regla simple, no hay ruido que limpiar...): raise NoAporta("motivo con números").
+- Remedio (opcional): REMEDIO = "qué cambia" y correr(ds, panel, corregido=False). Si la primera corrida falla, el núcleo repite
+  UNA vez con corregido=True. El remedio se define antes de ver resultados y debe pasar el mismo control, con los mismos umbrales.
 - Cualquier otra excepción cuenta como falla por error de código.
 - Nunca se simulan datos para que un método "funcione".
 """
@@ -37,6 +40,7 @@ import pandas as pd
 
 CARPETA = Path(__file__).resolve().parent
 SALIDA = CARPETA / "resultados"
+CORTE = CARPETA / "datos" / "corte"
 sys.path.insert(0, str(CARPETA.parent / "00_Diagnostico"))
 
 from datos.bcrp import cargar_catalogo, obtener_serie  # noqa: E402
@@ -63,6 +67,18 @@ class NoAplica(Exception):
 
 class Falla(Exception):
     """El método corrió, pero su propio chequeo dice que el resultado no sirve."""
+
+
+class NoAporta(Falla):
+    """El método corrió bien y su control es confiable: la respuesta es que en esta serie no agrega nada a lo simple."""
+
+
+def sin_calendario(r: pd.Series, periodo: int) -> pd.Series:
+    """Quita el patrón de calendario restando la mediana de cada mes o trimestre (la mediana no se deja arrastrar por 2020)."""
+    if periodo not in (4, 12):
+        return r
+    clave = r.index.month if periodo == 12 else r.index.quarter
+    return r - r.groupby(clave).transform("median") + float(r.median())
 
 
 @dataclass(frozen=True)
@@ -94,16 +110,28 @@ CSV_PERUANOS = [
 ]
 
 
+def nuevo_corte() -> None:
+    """Descarga las series del BCRP y las guarda en datos/corte/. Cambia cifras: después hay que rehacer los reportes."""
+    CORTE.mkdir(parents=True, exist_ok=True)
+    for entrada in cargar_catalogo():
+        if entrada.get("archivo") is not None:
+            obtener_serie(entrada["codigo"])[0].to_csv(CORTE / f"{entrada['codigo']}.csv", index=False, lineterminator="\n")
+    (CORTE / "FECHA.txt").write_text(f"{pd.Timestamp.now():%Y-%m-%d}\n", encoding="utf-8")
+
+
 def cargar_datasets() -> dict[str, Dataset]:
-    """Las 7 series del BCRP (en vivo o caché) y los CSV peruanos leídos con la carga de la app."""
+    """Las 7 series del BCRP y los CSV peruanos leídos con la carga de la app.
+
+    El banco usa un corte guardado, no la serie en vivo: así cada cifra citada en los reportes se puede repetir."""
     salida: dict[str, Dataset] = {}
+    fecha = (CORTE / "FECHA.txt").read_text(encoding="utf-8").strip()
     for entrada in cargar_catalogo():
         if entrada.get("archivo") is None:
             continue
-        tabla, info = obtener_serie(entrada["codigo"])
+        tabla = pd.read_csv(CORTE / f"{entrada['codigo']}.csv", parse_dates=["fecha"])
         serie = limpiar_serie(tabla, "fecha", "valor", relleno="interpolar").valores
         salida[entrada["id"]] = Dataset(entrada["id"], entrada["etiqueta"], entrada["unidad"], TIPOS_BCRP[entrada["id"]],
-                                        "MS", 12, serie, f"BCRP {entrada['codigo']} · {info['origen']}")
+                                        "MS", 12, serie, f"BCRP {entrada['codigo']} · corte del {fecha}")
     for archivo, columna, id_, nombre, unidad, tipo, frecuencia, periodo in CSV_PERUANOS:
         series, _ = cargar_tabla((CARPETA / "datos" / archivo).read_bytes())
         tabla, nota = series[columna], ""
@@ -146,17 +174,32 @@ def correr_celda(modulo, ds: Dataset, panel: dict[str, Dataset]) -> dict:
     celda = {"metodo": modulo.ID, "dataset": ds.id}
     inicio = time.perf_counter()
     np.random.seed(42)
+    r: dict = {}
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            r = modulo.correr(ds, panel)
+            try:
+                r = modulo.correr(ds, panel)
+                primera = r["titular"] if r.get("estado") == "falla" else ""
+            except NoAporta:
+                raise
+            except Falla as e:
+                primera = str(e)
+            if primera and hasattr(modulo, "REMEDIO"):
+                plt.close("all")
+                celda["primer_intento"], celda["remedio"] = primera, modulo.REMEDIO
+                r = modulo.correr(ds, panel, corregido=True)
+            elif primera and not r:
+                raise Falla(primera)
             archivo = f"{modulo.ID}__{ds.id}.png"
             r["figura"].savefig(SALIDA / archivo, dpi=130)
-        # "falla": corrió y se muestra completo, pero su propio chequeo dice que la conclusión no sirve
-        celda |= {"estado": "falla" if r.get("falla") else "funciona", "motivo": r["titular"], "metricas": _limpio(r["metricas"]),
+        # "estado" lo puede fijar el método: así una falla o un "no aporta" conserva su gráfico. Falla: corrió y se muestra completo, pero su propio chequeo dice que la conclusión no sirve
+        celda |= {"estado": r.get("estado", "funciona"), "motivo": r["titular"], "metricas": _limpio(r["metricas"]),
                   "datos": _limpio(r.get("datos", {})), "avisos": r.get("avisos", []) + ([ds.nota] if ds.nota else []), "grafico": archivo}
     except NoAplica as e:
         celda |= {"estado": "no aplica", "motivo": str(e)}
+    except NoAporta as e:
+        celda |= {"estado": "no aporta", "motivo": str(e)}
     except Falla as e:
         celda |= {"estado": "falla", "motivo": str(e)}
     except Exception as e:   # error de código: se registra dónde
@@ -187,4 +230,4 @@ def main(ids: list[str]) -> None:
 if __name__ == "__main__":
     sys.path.insert(0, str(CARPETA))
     sys.modules["nucleo"] = sys.modules["__main__"]   # los métodos importan `nucleo`: misma clase NoAplica
-    main([a.upper() for a in sys.argv[1:]])
+    nuevo_corte() if "--nuevo-corte" in sys.argv else main([a.upper() for a in sys.argv[1:]])

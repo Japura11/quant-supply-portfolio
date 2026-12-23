@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.inspection import permutation_importance
 
-from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE
+from nucleo import NoAplica, Falla, Dataset, SERIES, SUAVE, TEXTO, FONDO, BORDE, NoAporta
 
 ID, NOMBRE = "DS-05", "Gradient Boosting"
 ORIGEN = "scikit-learn GradientBoostingRegressor"
@@ -136,12 +136,12 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
     mase_sn = mae_sn / escala
 
     if mase_gb >= mase_sn:
-        raise Falla(
+        raise NoAporta(
             f"Gradient Boosting no vence al ingenuo estacional fuera de muestra: "
             f"MASE {mase_gb:.2f} vs {mase_sn:.2f} (MAE {mae_gb:.2f} vs {mae_sn:.2f} {unidad_ret})."
         )
     if mae_gb >= mae_media:
-        raise Falla(
+        raise NoAporta(
             f"Gradient Boosting no mejora a predecir la media histórica de variaciones: "
             f"MAE {mae_gb:.2f} vs {mae_media:.2f} {unidad_ret} (MASE {mase_gb:.2f} vs ingenuo estacional {mase_sn:.2f})."
         )

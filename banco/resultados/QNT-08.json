@@ -9,28 +9,28 @@
    "dataset": "pbi_mensual",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (4 pares I(1)): mejor par 'IPC Lima Metropolitana' con p = 0.0126 (p_Holm = 0.0504 >= 0.05).",
-   "segundos": 0.3
+   "segundos": 0.22
   },
   {
    "metodo": "QNT-08",
    "dataset": "produccion_manufacturera",
    "estado": "no aplica",
    "motivo": "Producción manufacturera ya es estacionaria en nivel (ADF p = 0.000 < 0.05): la cointegración requiere series I(1) no estacionarias.",
-   "segundos": 0.04
+   "segundos": 0.03
   },
   {
    "metodo": "QNT-08",
    "dataset": "tipo_cambio",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (4 pares I(1)): mejor par 'Importaciones FOB' con p = 0.7740 (p_Holm = 1.0000 >= 0.05).",
-   "segundos": 0.3
+   "segundos": 0.22
   },
   {
    "metodo": "QNT-08",
    "dataset": "ipc_lima",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (4 pares I(1)): mejor par 'Cotización del cobre LME' con p = 0.4600 (p_Holm = 1.0000 >= 0.05).",
-   "segundos": 0.3
+   "segundos": 0.22
   },
   {
    "metodo": "QNT-08",
@@ -44,21 +44,21 @@
    "dataset": "cobre_lme",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (4 pares I(1)): mejor par 'Importaciones FOB' con p = 0.2706 (p_Holm = 1.0000 >= 0.05).",
-   "segundos": 0.29
+   "segundos": 0.22
   },
   {
    "metodo": "QNT-08",
    "dataset": "importaciones_fob",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (4 pares I(1)): mejor par 'Cotización del cobre LME' con p = 0.0884 (p_Holm = 0.3536 >= 0.05).",
-   "segundos": 0.28
+   "segundos": 0.22
   },
   {
    "metodo": "QNT-08",
    "dataset": "bvl_diario",
    "estado": "no aplica",
    "motivo": "Ningún par pasa cointegración tras corrección Holm (5 pares I(1)): mejor par 'Importaciones FOB' con p = 0.1959 (p_Holm = 0.9796 >= 0.05).",
-   "segundos": 0.26
+   "segundos": 0.23
   },
   {
    "metodo": "QNT-08",
@@ -387,7 +387,7 @@
     "Series mensuales BCRP agregadas a trimestres completos (suma en flujos, promedio en índices/precios/tasas); se excluyó PBI mensual para evitar redundancia."
    ],
    "grafico": "QNT-08__pbi_trimestral.png",
-   "segundos": 0.91
+   "segundos": 0.51
   }
  ]
 }

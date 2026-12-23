@@ -7,14 +7,14 @@
   {
    "metodo": "DS-06",
    "dataset": "pbi_mensual",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "La contracción (1%) no mejoró a las medias sueltas en la segunda mitad: RMSE por grupo 2.026 vs 2.024 % (obs. 4.767 vs 4.766).",
    "segundos": 0.0
   },
   {
    "metodo": "DS-06",
    "dataset": "produccion_manufacturera",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "La contracción (12%) no mejoró a las medias sueltas en la segunda mitad: RMSE por grupo 3.598 vs 3.522 % (obs. 9.278 vs 9.249).",
    "segundos": 0.0
   },
@@ -109,12 +109,12 @@
     "La varianza estimada entre grupos (τ²) es 0: el modelo colapsa todos los grupos a la media global."
    ],
    "grafico": "DS-06__tipo_cambio.png",
-   "segundos": 0.3
+   "segundos": 0.21
   },
   {
    "metodo": "DS-06",
    "dataset": "ipc_lima",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "La contracción (21%) no mejoró a las medias sueltas en la segunda mitad: RMSE por grupo 0.174 vs 0.160 % (obs. 0.368 vs 0.361).",
    "segundos": 0.0
   },
@@ -209,7 +209,7 @@
     "La varianza estimada entre grupos (τ²) es 0: el modelo colapsa todos los grupos a la media global."
    ],
    "grafico": "DS-06__tasa_interbancaria.png",
-   "segundos": 0.23
+   "segundos": 0.19
   },
   {
    "metodo": "DS-06",
@@ -302,7 +302,7 @@
     "La varianza estimada entre grupos (τ²) es 0: el modelo colapsa todos los grupos a la media global."
    ],
    "grafico": "DS-06__cobre_lme.png",
-   "segundos": 0.22
+   "segundos": 0.2
   },
   {
    "metodo": "DS-06",
@@ -393,7 +393,7 @@
    },
    "avisos": [],
    "grafico": "DS-06__importaciones_fob.png",
-   "segundos": 0.2
+   "segundos": 0.19
   },
   {
    "metodo": "DS-06",
@@ -451,12 +451,12 @@
     "Se quitaron errores de la fuente: 21/06/2024 (22,521, entre 29,858 y 30,059)"
    ],
    "grafico": "DS-06__bvl_diario.png",
-   "segundos": 0.24
+   "segundos": 0.17
   },
   {
    "metodo": "DS-06",
    "dataset": "pbi_trimestral",
-   "estado": "falla",
+   "estado": "no aporta",
    "motivo": "Empate: encoger los grupos baja el error solo 0.1% (pide 2%). Las medias sueltas bastan.",
    "segundos": 0.0
   }
