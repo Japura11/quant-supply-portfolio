@@ -43,7 +43,8 @@ def reunir() -> list[dict]:
 
 
 def construir(metodos: list[dict], archivos: dict | None = None) -> str:
-    datos = json.dumps({"metodos": metodos, "datasets": DATASETS, "capturas": CAPTURAS, "archivos": archivos or {}}, ensure_ascii=False)
+    calidad = json.loads((RAIZ / "banco" / "calidad.json").read_text(encoding="utf-8"))
+    datos = json.dumps({"metodos": metodos, "calidad": calidad, "datasets": DATASETS, "capturas": CAPTURAS, "archivos": archivos or {}}, ensure_ascii=False)
     return (Path(__file__).with_name("pagina.html").read_text(encoding="utf-8")).replace("/*DATOS*/null", datos.replace("</", "<\\/"))
 
 

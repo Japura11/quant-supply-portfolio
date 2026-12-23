@@ -3,7 +3,7 @@
 <title>IA DATA STRONG · Banco de pruebas</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
 <style>
-:root{--fondo:#0A0820;--sup:#15123A;--borde:#2A2560;--morado:#7C4DFF;--azul:#3B6CFF;--texto:#F1EEFF;--suave:#A9A3D1;--lavanda:#C9B8FF;--ok:#35D0E8;--mal:#FF7AC6;--na:#6F689E}
+:root{--fondo:#0A0820;--sup:#15123A;--borde:#2A2560;--morado:#7C4DFF;--azul:#3B6CFF;--texto:#F1EEFF;--suave:#A9A3D1;--lavanda:#C9B8FF;--ok:#35D0E8;--mal:#FF7AC6;--na:#6F689E;--neu:#FFC46B}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,#2b1a78 0,transparent 65%),var(--fondo);color:var(--texto);font:16px/1.5 Inter,"Segoe UI",sans-serif}
 main{max-width:1320px;margin:0 auto;padding:40px 24px 80px}
@@ -11,7 +11,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0;
 h1{font-size:clamp(30px,5vw,50px)} h2{font-size:25px;margin:52px 0 6px} h3{font-size:22px}
 p{margin:8px 0;max-width:72ch} .suave{color:var(--suave)}
 .cuentas{display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 0;padding:0;list-style:none} .cuentas b{font:700 27px "Space Grotesk";margin-right:6px;font-variant-numeric:tabular-nums}
-.ok{color:var(--ok)}.mal{color:var(--mal)}.na{color:var(--suave)}
+.ok{color:var(--ok)}.mal{color:var(--mal)}.na{color:var(--suave)}.neu{color:var(--neu)}
 .tabla{overflow-x:auto;border:1px solid var(--borde);border-radius:14px;background:var(--sup);margin-top:16px}
 table{border-collapse:collapse;width:100%;min-width:1080px} th,td{border-bottom:1px solid var(--borde);padding:0;text-align:center}
 tr:last-child>*{border-bottom:0} thead th{font-size:13px;font-weight:600;color:var(--suave);padding:12px 6px;vertical-align:bottom}
@@ -27,23 +27,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer} butto
 dl{margin:0;display:grid;gap:10px} dt{font-size:13px;color:var(--suave)} dd{margin:0;font:16px "JetBrains Mono",monospace;overflow-wrap:anywhere}
 iframe{width:100%;height:min(820px,86vh);border:1px solid var(--borde);border-radius:10px;background:#0A0820} .motivo{font-size:19px}
 .caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:24px;margin-top:16px} figure{margin:0} figcaption{margin-bottom:8px;font-weight:600} a{color:var(--lavanda)}
-@media(max-width:820px){.dos{grid-template-columns:minmax(0,1fr)}main{padding:28px 14px 60px}#ficha{padding:16px}tbody th{width:170px}}
+.leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:15px;color:var(--suave)} .leyenda b{font-weight:600}
+.arreglo{border:1px solid var(--borde);border-radius:10px;padding:12px 16px;margin:14px 0;max-width:86ch;font-size:15px} .arreglo p{margin:4px 0;max-width:none}
+#cab button{font-size:13px;font-weight:600;padding:4px 6px;text-decoration:underline;text-decoration-color:var(--borde);text-underline-offset:4px}
+#calidad{border:1px solid var(--borde);border-radius:14px;background:var(--sup);padding:24px;margin-top:16px;scroll-margin-top:12px} #calidad h4{font:600 17px Inter,sans-serif;margin:26px 0 8px}
+#calidad svg{width:100%;height:auto;display:block;margin-top:14px} .rev{display:grid;grid-template-columns:26px 190px minmax(0,1fr);gap:6px 12px;padding:9px 0;border-bottom:1px solid var(--borde);font-size:15px} .rev:last-child{border-bottom:0} .rev i{font:700 16px "Space Grotesk"} .rev span+span+span{grid-column:3;color:var(--suave)}
+.rasgos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 20px} .rasgos small{display:block;font-size:13px;color:var(--suave)} .rasgos b{display:block;font-weight:600}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px 32px} .met{display:block;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--borde);font-size:15px} .met:hover{background:#ffffff0d} .met b{font-weight:600} .met small{display:block;font-size:14px;color:var(--suave)}
+@media(max-width:820px){.rev{grid-template-columns:22px minmax(0,1fr)}.rev span+span,.rev span+span+span{grid-column:2}#calidad{padding:16px}.dos{grid-template-columns:minmax(0,1fr)}main{padding:28px 14px 60px}#ficha{padding:16px}tbody th{width:170px}}
 </style></head><body><main>
 <h1>Banco de pruebas quant</h1>
 <p class="suave">Cada método del atlas, corrido sobre las mismas nueve series peruanas. Toca una celda para ver qué pasó y por qué.</p>
 <ul class="cuentas" id="cuentas"></ul>
+<ul class="leyenda"><li><b class="ok">Funciona:</b> pasó su propio control.</li><li><b class="neu">No aporta:</b> corrió bien, pero en esta serie no mejora a lo simple.</li><li><b class="mal">Falla:</b> no pasó su control. Si tuvo una corrección, tampoco alcanzó.</li><li><b class="na">No aplica:</b> pide datos que esta serie no tiene.</li></ul>
 <div class="tabla"><table><thead><tr id="cab"><th scope="col">Método</th></tr></thead><tbody id="cuerpo"></tbody></table></div>
 <section id="ficha" aria-live="polite"></section>
+<h2>Calidad de los datos</h2><p class="suave">Antes de elegir un método, conviene mirar la serie. Este módulo la revisa, mide cómo se comporta y dice qué métodos se acomodan. Elige una serie.</p>
+<section id="calidad" aria-live="polite"></section><p class="suave" id="acierto"></p>
 <h2>La app y los notebooks con data real</h2><p class="suave">Toca una imagen para verla en grande.</p><div class="caps" id="caps"></div>
 </main><script>
 const D=/*DATOS*/null, $=s=>document.querySelector(s), E=(t,p={},...h)=>{const e=Object.assign(document.createElement(t),p);e.append(...h);return e};
-const EST={"funciona":["ok","✓"],"falla":["mal","✕"],"no aplica":["na","–"]}, urls={};
+const EST={"funciona":["ok","✓"],"no aporta":["neu","≈"],"falla":["mal","✕"],"no aplica":["na","–"]}, urls={};
 const url=r=>{if(!D.archivos[r])return r;if(!urls[r]){const b=Uint8Array.from(atob(D.archivos[r]),c=>c.charCodeAt(0));urls[r]=URL.createObjectURL(new Blob([b],{type:r.endsWith("html")?"text/html":"image/png"}))}return urls[r]};
 const cuenta={};D.metodos.forEach(m=>m.celdas.forEach(c=>cuenta[c.estado]=(cuenta[c.estado]||0)+1));
 $("#cuentas").append(E("li",{},E("b",{textContent:D.metodos.length}),"métodos"),...Object.keys(EST).map(k=>E("li",{className:EST[k][0]},E("b",{textContent:cuenta[k]||0}),k)));
-Object.values(D.datasets).forEach(n=>$("#cab").append(E("th",{scope:"col",textContent:n})));
+Object.entries(D.datasets).forEach(([d,n])=>$("#cab").append(E("th",{scope:"col"},E("button",{textContent:n,title:"Ver la calidad de esta serie",onclick:()=>calidad(d,1)}))));
 let sel={m:0,d:null,t:"grafico"};
-const primera=m=>{const i=m.celdas.findIndex(c=>c.estado==="funciona");return m.celdas[i<0?0:i].dataset};
+const primera=m=>{let i=m.celdas.findIndex(c=>c.estado==="funciona");if(i<0)i=m.celdas.findIndex(c=>c.grafico);return m.celdas[i<0?0:i].dataset};
 D.metodos.forEach((m,i)=>{const tr=E("tr",{},E("th",{scope:"row"},E("button",{className:"metodo",onclick:()=>ver(i,primera(m),"grafico",1)},m.nombre,E("small",{textContent:m.id}))));
  Object.keys(D.datasets).forEach(d=>{const c=m.celdas.find(x=>x.dataset===d),td=E("td");if(c){const b=E("button",{className:"celda "+EST[c.estado][0],title:c.motivo,onclick:()=>ver(i,d,"grafico",1)},E("i",{textContent:EST[c.estado][1]}),c.estado);b.dataset.k=i+d;td.append(b)}tr.append(td)});$("#cuerpo").append(tr)});
 const num=v=>typeof v==="number"?v.toLocaleString("es-PE",{maximumFractionDigits:Math.abs(v)<1?4:2}):v===null?"sin dato":typeof v==="boolean"?(v?"sí":"no"):String(v);
@@ -52,10 +62,30 @@ function ver(i,d,t,baja){sel={m:i,d,t};const m=D.metodos[i],c=m.celdas.find(x=>x
  f.append(E("h3",{textContent:m.nombre}),E("p",{className:"suave",textContent:m.pregunta+"  Código: "+m.origen+"."}));
  const p=E("div",{className:"pest",role:"tablist"});[["grafico","Resultado: "+D.datasets[d]],["anatomy","Anatomía"],["visualize","Explicación interactiva"]].forEach(([k,n])=>{const no=k!=="grafico"&&!m.reportes[k];p.append(E("button",{role:"tab",textContent:no?n+" (pendiente)":n,disabled:no,ariaSelected:String(k===t),onclick:()=>ver(i,d,k)}))});f.append(p);
  if(t==="grafico"){f.append(E("p",{className:"motivo"},E("b",{className:EST[c.estado][0],textContent:c.estado[0].toUpperCase()+c.estado.slice(1)+". "}),c.motivo));
+  if(c.remedio)f.append(E("div",{className:"arreglo"},E("p",{},E("b",{textContent:"Primer intento: "}),c.primer_intento),E("p",{},E("b",{textContent:"Corrección: "}),c.remedio+".")));
   if(c.grafico){const dl=E("dl");Object.entries(c.metricas).forEach(([k,v])=>dl.append(E("div",{},E("dt",{textContent:k}),E("dd",{textContent:num(v)}))));f.append(E("div",{className:"dos"},E("img",{src:url("graficos/"+c.grafico),alt:m.nombre+" sobre "+D.datasets[d]+": "+c.motivo}),dl))}
   (c.avisos||[]).forEach(a=>f.append(E("p",{className:"suave",textContent:"Ojo: "+a})))}
  else{const r=url(m.reportes[t]);if(m.nota)f.append(E("p",{className:"suave",textContent:m.nota}));f.append(E("iframe",{src:r,title:(t==="anatomy"?"Anatomía de ":"Explicación de ")+m.nombre}),E("p",{},E("a",{href:r,target:"_blank",textContent:"Abrir en pantalla completa"})))}
- if(baja)f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+ if(baja)ir(f)}
+const ir=e=>e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+const NS="http://www.w3.org/2000/svg",G=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function linea(inf,nombre){const W=Math.min(1200,Math.max(300,$("#calidad").clientWidth-50)),H=W<600?200:230,L=W<600?52:70,P=inf.linea.map(([f,v])=>[Date.parse(f),v]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+ const X=t=>L+(W-L-14)*(t-a)/(b-a),Y=v=>12+(H-46)*(1-(v-c)/(d-c)),s=G("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":nombre+" a lo largo del tiempo, con los períodos por revisar marcados"}),T={fill:"#A9A3D1","font-size":W<600?13:15};
+ [c,(c+d)/2,d].forEach(v=>s.append(G("line",{x1:L,x2:W-14,y1:Y(v),y2:Y(v),stroke:"#2A2560"}),G("text",{x:L-10,y:Y(v)+5,"text-anchor":"end",...T},num(+v.toPrecision(3)))));
+ for(let y=new Date(a).getUTCFullYear()+1;y<=new Date(b).getUTCFullYear();y++)if((y-2000)%(b-a>3e11?(W<600?5:3):W<600?2:1)===0)s.append(G("text",{x:X(Date.UTC(y,0,1)),y:H-8,"text-anchor":"middle",...T},y));
+ s.append(G("path",{d:"M"+P.map(p=>X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("L"),fill:"none",stroke:"#4F8BFF","stroke-width":2,"stroke-linejoin":"round"}));
+ const m=Object.fromEntries(inf.linea);inf.revisiones.forEach(r=>r.fechas.forEach(f=>{const k=m[f]===undefined?Object.keys(m).find(z=>z.slice(0,7)===f.slice(0,7)):f;if(k)s.append(G("circle",{cx:X(Date.parse(k)),cy:Y(m[k]),r:5.5,fill:"#FFC46B",stroke:"#15123A","stroke-width":2}))}));return s}
+function calidad(d,baja){const f=$("#calidad"),inf=D.calidad.informes[d],SE={ok:["ok","✓"],revisar:["neu","!"],grave:["mal","✕"]};f.replaceChildren();
+ const p=E("div",{className:"pest",role:"tablist"});Object.entries(D.datasets).forEach(([k,n])=>p.append(E("button",{role:"tab",textContent:n,ariaSelected:String(k===d),onclick:()=>calidad(k)})));p.style.marginTop=0;
+ f.append(p,E("h3",{className:SE[inf.estado][0],textContent:inf.veredicto}),linea(inf,D.datasets[d]));
+ if(inf.revisiones.some(r=>r.fechas.length))f.append(E("p",{className:"suave",textContent:"Los puntos ámbar son los períodos por revisar."}));
+ f.append(E("h4",{textContent:"¿El dato es confiable?"}),E("div",{},...inf.revisiones.map(r=>E("div",{className:"rev"},E("i",{className:SE[r.estado][0],textContent:SE[r.estado][1]}),E("span",{textContent:r.nombre}),E("span",{textContent:r.detalle}),...(r.accion?[E("span",{textContent:r.accion})]:[])))));
+ f.append(E("h4",{textContent:"¿Cómo se comporta?"}),E("div",{className:"rasgos"},...inf.rasgos.map(r=>E("div",{},E("small",{textContent:r.nombre}),E("b",{textContent:r.lectura}),E("small",{textContent:r.medida})))));
+ const t=E("div",{className:"tres"});[["se acomoda","ok","Se acomodan"],["con cuidado","neu","Con cuidado"],["no va","na","No van con esta serie"]].forEach(([v,cl,n])=>{const l=inf.metodos.filter(m=>m.veredicto===v),c=E("div",{},E("h4",{className:cl,textContent:n+" ("+l.length+")"}));
+  l.forEach(m=>{const i=D.metodos.findIndex(x=>x.id===m.id),M=D.metodos[i],r=M.celdas.find(x=>x.dataset===d).estado;c.append(E("button",{className:"met",onclick:()=>ver(i,d,"grafico",1)},E("b",{textContent:M.nombre.split(" · ")[0]}),E("small",{textContent:m.razon[0].toUpperCase()+m.razon.slice(1)+"."}),E("small",{},"Al correrlo: ",E("span",{className:EST[r][0],textContent:r}))))});t.append(c)});
+ f.append(E("h4",{textContent:"¿Qué métodos se acomodan?"}),t);if(baja)ir(f)}
+{const q=D.calidad.contraste.cuenta,S=o=>Object.values(o).reduce((a,b)=>a+b,0),si=q["se acomoda"],no=q["no va"],cu=q["con cuidado"];
+ $("#acierto").textContent=`¿Acierta? Lo comparé con lo que pasó al correr 22 métodos en las nueve series. Cuando dice «se acomoda», el método funcionó ${si.funciona} de ${S(si)} veces; con «con cuidado», ${cu.funciona} de ${S(cu)}; y con «no va», no funcionó ${S(no)-(no.funciona||0)} de ${S(no)} (en ${no["no aplica"]||0} ni se podía correr). Son las mismas series con las que lo ajusté: en una serie nueva puede acertar menos.`}
 D.capturas.forEach(([r,n])=>$("#caps").append(E("figure",{},E("figcaption",{textContent:n}),E("a",{href:url(r),target:"_blank"},E("img",{src:url(r),alt:n,loading:"lazy"})))));
-if(D.metodos.length)ver(0,primera(D.metodos[0]),"grafico");
+if(D.metodos.length)ver(0,primera(D.metodos[0]),"grafico");calidad(Object.keys(D.datasets)[0]);
 </script></body></html>

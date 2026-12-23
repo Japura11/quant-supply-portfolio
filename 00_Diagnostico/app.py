@@ -4,6 +4,8 @@ Correr:  streamlit run 00_Diagnostico/app.py
 """
 from __future__ import annotations
 
+import io
+import json
 import sys
 from pathlib import Path
 
@@ -25,6 +27,8 @@ from diagnostico import (  # noqa: E402
     limpiar_serie,
 )
 from diagnostico import graficos  # noqa: E402
+from diagnostico.atlas_modelos import MODELOS  # noqa: E402
+from diagnostico.calidad import CUIDADO, NO, SI, analizar_calidad  # noqa: E402
 from diagnostico.figura import html_figura, html_pieza  # noqa: E402
 from diagnostico.atlas import DOMINIOS, ESTADO_UNIVARIADA, enlace_repo, modelos_del_dominio, series_del_atlas, tabla_contraste, verificar_datos  # noqa: E402
 from diagnostico.textos import ESTRUCTURAS, FICHAS, FICHAS_MODULO, PRINCIPIO, evaluar_tabla, formula_viva  # noqa: E402
@@ -49,6 +53,11 @@ CODIGOS_BCRP = {
     "Importaciones FOB · BCRP (real)": "PN38718BM",
     "Cobre LME · BCRP (real)": "PN01652XM",
 }
+TIPO_PRECARGADO = {   # lo que no está aquí es una cantidad (ventas, importaciones)
+    "PBI mensual · BCRP (real)": "indice", "Producción manufacturera · BCRP (real)": "indice", "IPC Lima Metropolitana · BCRP (real)": "indice",
+    "Tipo de cambio S/ por US$ · BCRP (real)": "precio", "Cobre LME · BCRP (real)": "precio", "Tasa interbancaria MN · BCRP (real)": "tasa",
+}
+QUE_MIDE = {"Cantidad vendida": "flujo", "Precio o cotización": "precio", "Índice": "indice", "Tasa en %": "tasa"}
 ENLACES_MODULOS = {
     "03": "03_HMM_Regime_Switching", "04": "04_GARCH_Volatility", "05": "05_HAR_RV",
     "06": "06_Hurst_Exponent", "07": "07_Quantile_EVT", "08": "08_Cointegration_Spread", "09": "09_Factor_PCA",
@@ -76,6 +85,40 @@ def serie_bcrp_en_vivo(codigo: str) -> tuple[pd.DataFrame, dict]:
     from datos.bcrp import obtener_serie
     df, info = obtener_serie(codigo)
     return df, info
+
+
+@st.cache_data(show_spinner=False)
+def calidad_cacheada(df: pd.DataFrame, tipo: str, n_series: int, sin_fecha: int) -> dict:
+    return analizar_calidad(df, tipo, n_series=n_series, filas_sin_fecha=sin_fecha)
+
+
+@st.cache_data(show_spinner=False)
+def acierto_en_el_banco() -> str:
+    ruta = CARPETA.parent / "banco" / "calidad.json"
+    if not ruta.exists():
+        return ""
+    cuenta = json.loads(ruta.read_text(encoding="utf-8"))["contraste"]["cuenta"]
+    si, no = cuenta[SI], cuenta[NO]
+    return (f"Contrastadas con el banco de pruebas (22 métodos en 9 series peruanas): cuando dicen «{SI}» el método funcionó "
+            f"{si.get('funciona', 0)} de {sum(si.values())} veces; cuando dicen «{NO}», no funcionó {sum(no.values()) - no.get('funciona', 0)} de {sum(no.values())}.")
+
+
+def mostrar_calidad(informe: dict) -> None:
+    st.subheader("Calidad del dato y métodos que se acomodan")
+    {"ok": st.success, "revisar": st.warning, "grave": st.error}[informe["estado"]](f"**{informe['veredicto']}**")
+    icono = {"ok": "🟢", "revisar": "🟡", "grave": "🔴"}
+    st.table(pd.DataFrame([{"Revisión": f"{icono[r['estado']]} {r['nombre']}", "Qué se encontró": r["detalle"], "Qué hacer": r["accion"] or "—"}
+                           for r in informe["revisiones"]]).set_index("Revisión"))
+    if not informe["metodos"]:
+        st.caption("Con estos datos todavía no se pueden medir los rasgos ni recomendar métodos.")
+        return
+    st.markdown("**Cómo se comporta**")
+    st.table(pd.DataFrame([{"Rasgo": r["nombre"], "Lectura": r["lectura"], "Medida": r["medida"]} for r in informe["rasgos"]]).set_index("Rasgo"))
+    for columna, veredicto, titulo in zip(st.columns(3), (SI, CUIDADO, NO), ("🟢 Se acomodan", "🟡 Con cuidado", "⚪ No van con esta serie")):
+        lista = [m for m in informe["metodos"] if m["veredicto"] == veredicto]
+        columna.markdown(f"**{titulo} ({len(lista)})**")
+        columna.markdown("\n".join(f"- **{MODELOS[m['id']]['titulo'].split(' · ')[0]}** `{m['id']}`: {m['razon']}." for m in lista) or "Ninguno.")
+    st.caption("Las reglas comparan los rasgos de tu serie con lo que exige cada método. " + acierto_en_el_banco())
 
 
 def mostrar(figura) -> None:
@@ -154,6 +197,7 @@ df_a_diagnosticar: pd.DataFrame | None = None
 contenido: bytes | None = None
 columna_fecha, columna_valor = "fecha", "valor"
 relleno = "cero"
+tipo_serie, n_series, sin_fecha = "flujo", 1, 0
 
 with st.sidebar:
     st.header("Tu serie")
@@ -162,6 +206,7 @@ with st.sidebar:
         nombre = st.selectbox("Dataset", list(DATASETS))
         es_bcrp = nombre in CODIGOS_BCRP
         relleno = "interpolar" if es_bcrp else "cero"
+        tipo_serie = TIPO_PRECARGADO.get(nombre, "flujo")
         datos_en_vivo = False
         if es_bcrp:
             datos_en_vivo = st.toggle(
@@ -216,7 +261,8 @@ with st.sidebar:
         columna_fecha_elegida = st.selectbox("Columna de fecha", columnas, index=indice_fecha)
 
         try:
-            _, formato_fecha, _ = interpretar_fechas(tabla.df[columna_fecha_elegida])
+            fechas_leidas, formato_fecha, _ = interpretar_fechas(tabla.df[columna_fecha_elegida])
+            sin_fecha = int(fechas_leidas.isna().sum())
             series, bitacora_carga = cargar_tabla(
                 contenido_subido, columna_fecha=columna_fecha_elegida, decimal=decimal_elegido)
         except SerieInvalidaError as error:
@@ -229,11 +275,12 @@ with st.sidebar:
 
         que_mide = st.radio(
             "Qué mide",
-            ["Cantidad vendida", "Precio, tasa o índice"],
+            list(QUE_MIDE),
             help="Cantidad vendida rellena huecos con 0 y suma fechas repetidas. "
-                 "Precio, tasa o índice interpola huecos y promedia fechas repetidas.",
+                 "Precio, índice y tasa interpolan huecos y promedian fechas repetidas.",
         )
-        relleno = "cero" if que_mide == "Cantidad vendida" else "interpolar"
+        tipo_serie, n_series = QUE_MIDE[que_mide], len(series)
+        relleno = "cero" if tipo_serie == "flujo" else "interpolar"
 
         etiqueta_sep = {";": "`;`", ",": "`,`", "\t": "`tabulador`", "|": "`|`"}.get(
             tabla.separador, f"`{tabla.separador}`"
@@ -247,6 +294,14 @@ with st.sidebar:
     st.divider()
     st.caption(PRINCIPIO)
 
+# ── Calidad del dato: antes de cualquier modelo, y también cuando el archivo no se puede diagnosticar ───────────────
+if df_a_diagnosticar is not None:
+    crudo = df_a_diagnosticar
+else:
+    assert contenido is not None
+    crudo = pd.read_csv(io.BytesIO(contenido))
+calidad = calidad_cacheada(crudo[["fecha", "valor"]], tipo_serie, n_series, sin_fecha)
+
 try:
     if df_a_diagnosticar is not None:
         diag = diagnostico_df_cacheado(df_a_diagnosticar, columna_fecha, columna_valor, relleno=relleno)
@@ -255,6 +310,7 @@ try:
         diag = diagnostico_cacheado(contenido, columna_fecha, columna_valor, relleno=relleno)
 except SerieInvalidaError as error:
     st.error(f"No se puede diagnosticar: {error}")
+    mostrar_calidad(calidad)
     if bitacora_carga:
         with st.expander("Bitácora de limpieza", expanded=True):
             for linea in bitacora_carga:
@@ -278,6 +334,8 @@ if origen == "Subir CSV":
                 st.markdown(f"- {linea}")
         else:
             st.caption("Sin correcciones necesarias: formato y fechas regulares.")
+
+mostrar_calidad(calidad)
 
 # ── Fig 1: el banco de diagnóstico (Anatomy) ────────────────────────────────
 tema = "light" if getattr(getattr(st.context, "theme", None), "type", "light") != "dark" else "dark"

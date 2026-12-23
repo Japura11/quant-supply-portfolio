@@ -33,6 +33,18 @@ La app reemplaza los datos de la figura por los de tu serie. Las agujas, el pasa
 
 ---
 
+## Antes del modelo: calidad del dato
+
+La app revisa primero si el dato es creíble y luego dice qué métodos del atlas se acomodan a él ([`diagnostico/calidad.py`](diagnostico/calidad.py)).
+
+1. **Nueve revisiones:** cantidad, celdas ilegibles, fechas repetidas, huecos, valores pegados, ceros y negativos, errores de digitación, períodos extremos y actualidad. Cada una dice qué encontró y qué hacer.
+2. **Siete rasgos:** tendencia, estación, centro estable, inercia, volatilidad, colas y atípicos.
+3. **Treinta reglas:** una por método. Comparan los rasgos con lo que el método exige y responden *se acomoda*, *con cuidado* o *no va*, con el motivo.
+
+Contraste contra el [banco de pruebas](../banco) (22 métodos en 9 series peruanas): cuando la regla dice *se acomoda*, el método funcionó 86 de 103 veces; cuando dice *no va*, no funcionó 69 de 73. Son las mismas nueve series con las que se revisó la medida de estación, así que en series nuevas el acierto puede ser menor. Para repetirlo: `python banco/calidad.py`.
+
+---
+
 ## El recorrido: seis módulos, una decisión
 
 ```
