@@ -8,13 +8,31 @@
 
 ## 00 · Diagnóstico antes que modelo (app)
 
-Sube una serie y la app dice qué tipo de serie es (módulos A–G de la Fase 3 EDA), qué modelo usar y cuál descartar, y cómo calcular su stock de seguridad. La recomendación sale de la Tabla Maestra EDA → MODELO y se confirma con un backtest de origen móvil contra el mejor pronóstico ingenuo.
+Sube una serie y la app dice qué tipo de serie es (módulos A–G de la Fase 3 EDA), qué modelo usar y cuál descartar, y cómo calcular su stock de seguridad. Antes revisa la calidad del dato y dice cuáles de los 30 métodos del atlas se acomodan. La recomendación sale de la Tabla Maestra EDA → MODELO y se confirma con un backtest de origen móvil contra el mejor pronóstico ingenuo.
 
 ```bash
 cd 00_Diagnostico && pip install -r requirements.txt && streamlit run app.py
 ```
 
 [Ver detalle →](00_Diagnostico/README.md)
+
+## Banco de pruebas · 30 métodos sobre 9 series peruanas
+
+[![Banco de pruebas](assets/banco_de_pruebas.png)](https://japura11.github.io/quant-supply-portfolio/)
+
+**[Abrir el banco de pruebas →](https://japura11.github.io/quant-supply-portfolio/)**
+
+Treinta métodos de finanzas, física y ciencia de datos, corridos sobre las mismas nueve series reales: siete del BCRP, el PBI trimestral del INEI y el índice diario de la Bolsa de Lima. De los 270 cruces, 104 funcionan, 30 corren pero no mejoran a algo más simple, 11 fallan su control y 125 no aplican. Las fallas se muestran con su motivo.
+
+- **Resultado:** el gráfico y las cifras de cada método en cada serie.
+- **Anatomía y explicación interactiva:** en 23 métodos, una figura que muestra la idea como una máquina y una lección para mover sus controles.
+- **Calidad de datos:** revisa cada serie (huecos, errores de digitación, datos viejos), mide cómo se comporta y dice qué métodos se acomodan. La app de arriba hace lo mismo con tu CSV. En estas nueve series, cuando dice «se acomoda» el método funcionó 86 de 103 veces.
+
+```bash
+python banco/nucleo.py    # corre los métodos sobre los datos congelados al 2026-12-16
+python banco/calidad.py   # revisa las series y mide si el módulo acierta
+python banco/pagina.py    # arma la página en docs/
+```
 
 ## 01–10 · Modelos de referencia
 
@@ -40,6 +58,8 @@ cd 00_Diagnostico && pip install -r requirements.txt && streamlit run app.py
 ```
 quant-supply-portfolio/
 ├── 00_Diagnostico/          ← app Streamlit: diagnóstico → modelo recomendado
+├── banco/                   ← banco de pruebas: métodos, datos, resultados y reportes
+├── docs/                    ← página publicada del banco de pruebas
 ├── assets/
 ├── 01_RSI_MACD_Demand/
 ├── 02_Volume_Demand_Profile/
@@ -80,5 +100,5 @@ Cada modelo sigue el mismo flujo:
 ```bash
 git clone https://github.com/Japura11/quant-supply-portfolio.git
 cd quant-supply-portfolio
-pip install numpy pandas matplotlib scipy statsmodels scikit-learn arch yfinance
+pip install numpy pandas matplotlib scipy statsmodels scikit-learn arch networkx yfinance
 ```
