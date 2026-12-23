@@ -1,0 +1,111 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La prueba de reversión al centro (ADF) da p = 0.0402, muy cerca del límite de 0.05: con otro período de datos el resultado podría cambiar.",
+  "El centro de 4.09% resume el promedio de 2010 a noviembre de 2026 y podría moverse si cambia la política monetaria; con otro período el equilibrio y la vida media cambiarían.",
+  "El método supone un resorte lineal con cuatro meses de memoria tras quitar el patrón de calendario (AR(4) con medianas mensuales). Los controles eligen el mes en la curva guardada y simulan un desvío inicial de 0.5 a 4 puntos porcentuales sin volver a estimar el modelo.",
+  "La incertidumbre es alta: el intervalo de confianza al 95% de la vida media (13.9 a 44.9 meses) sale de remuestrear residuos 300 veces.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "mes-28",
+   "claim": "mitad",
+   "step": 4,
+   "variant": "tasa",
+   "params": {
+    "meses": 28,
+    "desvio": 2
+   },
+   "accepted": true,
+   "basis": "En el mes 28 queda 47.02% del desvío (la primera vez en 50% o menos) y la tasa esperada es 5.03%.",
+   "checks": [
+    {
+     "field": "meses",
+     "eq": 28
+    },
+    {
+     "field": "queda",
+     "eq": 47.02
+    }
+   ]
+  },
+  {
+   "id": "mes-27",
+   "claim": "mitad",
+   "step": 4,
+   "variant": "tasa",
+   "params": {
+    "meses": 27,
+    "desvio": 2
+   },
+   "accepted": false,
+   "basis": "En el mes 27 todavía queda 53.24% del desvío, arriba de 50%.",
+   "checks": [
+    {
+     "field": "meses",
+     "eq": 27
+    },
+    {
+     "field": "queda",
+     "eq": 53.24
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "centro",
+   "kind": "derived",
+   "steps": [
+    0
+   ],
+   "text": "Entre 2010 y 2026 la tasa interbancaria del Perú revierte a un centro de 4.09% efectivo anual.",
+   "basis": "Equilibrio estimado de 4.0902% (4.09% en métricas) y prueba ADF con p = 0.0402 en banco/resultados/PHY-03.json sobre la serie BCRP PN07819NM (enero 2010 a noviembre 2026)."
+  },
+  {
+   "id": "impulso",
+   "kind": "derived",
+   "steps": [
+    1
+   ],
+   "text": "En los primeros meses el desvío supera 100% y alcanza un máximo de 210.2% a los siete meses antes de empezar a bajar.",
+   "basis": "Curva decaimiento_pct en banco/resultados/PHY-03.json: arranca en 100.0% en el mes 0 y llega a 210.18% (210.2%) en el mes 7."
+  },
+  {
+   "id": "control",
+   "kind": "derived",
+   "steps": [
+    2
+   ],
+   "text": "El primer intento con un rezago falló el control de residuos porque conservaba patrón; con cuatro meses de memoria pasó la prueba de residuos con Ljung-Box p = 0.2783.",
+   "basis": "Campos primer_intento (Ljung-Box lag 10: p = 0.0000 < 0.05 en AR(1)), remedio y ljung_box_p = 0.27832 (0.2783 en métricas, AR(4) sin patrón de calendario) en banco/resultados/PHY-03.json."
+  },
+  {
+   "id": "demora",
+   "kind": "derived",
+   "steps": [
+    3
+   ],
+   "text": "La vida media para bajar a 50% del desvío es de 27.5 meses, pero su intervalo de confianza al 95% va de 13.9 a 44.9 meses.",
+   "basis": "Métricas vida_media = 27.52 (27.5 meses) e ic_vida_media = [13.89, 44.94] (13.9 a 44.9 meses) en banco/resultados/PHY-03.json, estimadas en banco/metodos/phy_03.py con 300 remuestreos de residuos."
+  },
+  {
+   "id": "mitad",
+   "kind": "derived",
+   "steps": [
+    4
+   ],
+   "text": "El mes 28 es el primero en que queda 50% o menos del desvío: pasa de 53.2% en el mes 27 a 47.0% en el mes 28. Cambiar el desvío inicial mueve la tasa esperada pero no cambia el mes.",
+   "basis": "Curva decaimiento_pct en banco/resultados/PHY-03.json: en el mes 27 queda 53.24% (53.2%) y en el mes 28 queda 47.02% (47.0%). La tasa esperada se calcula como equilibrio + desvio * decaimiento_pct / 100.",
+   "when": "success",
+   "checks": [
+    {
+     "field": "meses",
+     "eq": 28
+    }
+   ]
+  }
+ ]
+}
