@@ -1,0 +1,74 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Son diez cortes no traslapados con seis meses cada uno (60 meses, de 2021-11 a 2026-10); pocos cortes dan una conclusión frágil.",
+  "El ingenuo de comparación repite el último dato; se eligió porque su error promedio (0.92) es menor que el del ingenuo estacional (1.47).",
+  "El error es relativo (MASE): se mide contra el error típico de un pronóstico ingenuo estacional dentro de los datos de entrenamiento de cada corte.",
+  "La estacionalidad del modelo se eligió con el primer corte solamente, sin mirar los siguientes.",
+  "ETS no gana en todos los cortes: pierde en 3 de 10; y p 0.041 está cerca del límite de 0.05.",
+  "El control solo elige cuál corte mirar; los pronósticos y los errores son los de la corrida de Python.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "primero",
+   "claim": "reto",
+   "step": 4,
+   "variant": "fob",
+   "params": { "corte": 1 },
+   "accepted": true,
+   "basis": "Corte 2021-11: ETS 1.0753 y ingenuo 0.7217; diferencia 0.3536.",
+   "checks": [{ "field": "dif", "min": 0.35, "max": 0.36 }]
+  },
+  {
+   "id": "ultimo",
+   "claim": "reto",
+   "step": 4,
+   "variant": "fob",
+   "params": { "corte": 10 },
+   "accepted": false,
+   "basis": "Corte 2026-05: ETS 0.5365 y ingenuo 0.873; diferencia -0.3365, ETS gana.",
+   "checks": [{ "field": "dif", "min": -0.34, "max": -0.33 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "corte",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Cada corte pronostica los seis meses siguientes con datos anteriores y se compara con lo ocurrido.",
+   "basis": "Ventana expansiva con 10 orígenes y horizonte de 6 meses en banco/metodos/qnt_10.py."
+  },
+  {
+   "id": "rivales",
+   "kind": "derived",
+   "steps": [1],
+   "text": "En el primer corte ETS tiene error 1.08 y el ingenuo 0.72; el ingenuo repite el último dato seis meses.",
+   "basis": "MASE por corte: 1.0753 y 0.7217 (corte 2021-11). El ingenuo es la vara más fuerte entre las dos ingenuas (0.924 contra 1.47)."
+  },
+  {
+   "id": "otro",
+   "kind": "derived",
+   "steps": [2],
+   "text": "En 2023-05 ETS tiene error 0.53 y el ingenuo 1.07, y se repite en diez cortes.",
+   "basis": "MASE por corte: 0.5316 y 1.0715 (corte 2023-05)."
+  },
+  {
+   "id": "balance",
+   "kind": "derived",
+   "steps": [3],
+   "text": "En promedio ETS tiene error 0.73 y el ingenuo 0.92, 21.4% menos; ETS gana en 70% de los cortes y Diebold-Mariano da p 0.041.",
+   "basis": "MASE medio 0.726 y 0.924; mejora 21.4%; 7 de 10 cortes ganados; p = 0.04136."
+  },
+  {
+   "id": "reto",
+   "kind": "derived",
+   "steps": [4],
+   "text": "En el corte 1 (2021-11), ETS tiene error 1.08 y el ingenuo 0.72: el ingenuo gana.",
+   "basis": "MASE 1.0753 contra 0.7217; diferencia ETS menos ingenuo 0.3536.",
+   "when": "success",
+   "checks": [{ "field": "dif", "min": 0.01 }]
+  }
+ ]
+}

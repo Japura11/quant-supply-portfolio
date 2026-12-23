@@ -1,0 +1,80 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "Los factores se calculan sobre las variaciones mensuales de las siete series, con 200 meses alineados; son resúmenes estadísticos, no causas.",
+  "El análisis paralelo usa 500 tablas de ruido normal con semilla fija 42; el tercer factor pasa por poco (1.18 contra 1.13), y otra semilla podría moverlo.",
+  "El control solo elige cuántos factores se retienen; los valores propios y los umbrales del azar no cambian.",
+  "El factor 1 de la serie es el de la muestra completa, orientado hacia el PBI; entre las dos mitades de la muestra su estabilidad es 0.95 (coseno).",
+  "La regla de 80% de varianza es la que el método reemplaza: retiene factores que no le ganan al azar.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "tres",
+   "claim": "reto",
+   "step": 4,
+   "variant": "panel",
+   "params": { "k": 3 },
+   "accepted": true,
+   "basis": "Tres factores superan el umbral de Horn: 1.9708 > 1.3701, 1.4225 > 1.2235, 1.181 > 1.1276. Varianza 65.3%.",
+   "checks": [{ "field": "k", "eq": 3 }, { "field": "ruido", "eq": 0 }]
+  },
+  {
+   "id": "cinco",
+   "claim": "reto",
+   "step": 4,
+   "variant": "panel",
+   "params": { "k": 5 },
+   "accepted": false,
+   "basis": "Con cinco factores se explica 87.6%, pero el cuarto (0.9353 < 1.0398) y el quinto (0.6242 < 0.9686) no superan al azar.",
+   "checks": [{ "field": "k", "eq": 5 }, { "field": "ruido", "eq": 2 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "panel",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Siete series mensuales del BCRP se resumen en factores comunes; el factor 1 es el movimiento común de la muestra.",
+   "basis": "PCA sobre variaciones mensuales estandarizadas, 200 meses alineados (2010-02 a 2026-09), corrida de banco/metodos/qnt_09.py."
+  },
+  {
+   "id": "barras",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El primer factor explica 28.2% de la variación; con cinco factores se pasa de 80% (87.6%).",
+   "basis": "Varianza = valor propio / 7: 1.9708/7 = 28.2%; suma de los cinco primeros 6.1338/7 = 87.6%."
+  },
+  {
+   "id": "azar",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Se simulan 500 tablas de ruido del mismo tamaño; el umbral deja 95% de las tablas por debajo (percentil 95 de cada valor propio).",
+   "basis": "Análisis paralelo de Horn con B = 500 y semilla 42 en banco/metodos/qnt_09.py; la línea ámbar son esos umbrales."
+  },
+  {
+   "id": "resultado",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Pasan tres factores: 1.97 contra 1.37, 1.42 contra 1.22 y 1.18 contra 1.13; el cuarto, 0.94, queda bajo 1.04.",
+   "basis": "Valores propios reales 1.9708, 1.4225, 1.181, 0.9353; umbrales 1.3701, 1.2235, 1.1276, 1.0398."
+  },
+  {
+   "id": "cinco-ruido",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con cinco factores se explica 87.6%, pero dos de ellos no le ganan al azar.",
+   "basis": "Suma de los cinco primeros valores propios 6.1338 sobre 7; el cuarto y el quinto no superan su umbral."
+  },
+  {
+   "id": "reto",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con 3 factores se explica 65.3% de la variación y los tres le ganan al azar.",
+   "basis": "(1.9708 + 1.4225 + 1.181) / 7 = 65.3%; Horn retiene 3.",
+   "when": "success",
+   "checks": [{ "field": "k", "eq": 3 }]
+  }
+ ]
+}

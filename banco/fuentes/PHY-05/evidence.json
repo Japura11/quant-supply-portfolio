@@ -1,0 +1,73 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La red es de correlaciones entre variaciones mensuales: no tiene dirección ni prueba causa.",
+  "El tiempo de difusión es una escala relativa del modelo, no meses.",
+  "Solo se reparte el golpe entre las cinco series conectadas con el PBI; tipo de cambio y cobre quedan fuera de esa red.",
+  "El enlace del PBI con Importaciones apenas pasa el corte (p de Holm 0.042).",
+  "Los pesos del grafo son el valor absoluto de la correlación; el control no cambia la red, solo el tiempo.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "tres",
+   "claim": "reto",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "t": 3 },
+   "accepted": true,
+   "basis": "Con tiempo 3 el PBI conserva 0.3423, menos de 0.35.",
+   "checks": [{ "field": "pbi", "min": 0.34, "max": 0.345 }]
+  },
+  {
+   "id": "dos",
+   "claim": "reto",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "t": 2 },
+   "accepted": false,
+   "basis": "Con tiempo 2 el PBI conserva 0.3913, más de 0.35.",
+   "checks": [{ "field": "pbi", "min": 0.39, "max": 0.392 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "red",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Seis pares de series mensuales tienen correlación significativa; cinco series quedan unidas al PBI y el enlace más fuerte es PBI con Manufactura, 0.68.",
+   "basis": "Correlaciones de Pearson de las variaciones mensuales de las siete series del BCRP, con corrección de Holm (p < 0.05). Corrida de banco/metodos/phy_05.py: r = 0.6823."
+  },
+  {
+   "id": "reparto",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Un golpe de 1.00 en el PBI, con tiempo de difusión 1, deja 0.52 en el PBI y 0.31 en Manufactura.",
+   "basis": "u(t) = exp(-t·L)·u(0), con L el laplaciano de la red ponderada por |r|. Se calcula en la página y coincide con las curvas de Python (diferencia máxima 0.0001)."
+  },
+  {
+   "id": "primero",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Con tiempo 2 Manufactura tiene 0.34, Importaciones 0.21, IPC Lima 0.05 y Tasa interb. 0.01.",
+   "basis": "Misma difusión con tiempo 2: 0.3397, 0.2140, 0.0454 y 0.0096. La red es de correlaciones, sin dirección."
+  },
+  {
+   "id": "final",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con tiempo 20 las cinco series quedan entre 0.18 y 0.21, cerca del reparto parejo de 0.20; el tiempo característico de la red es 7.6.",
+   "basis": "Valores con tiempo 20: de 0.1792 a 0.2133. Reparto parejo 1/5 = 0.20. Tiempo característico 1/λ2 = 1/0.1315 = 7.6."
+  },
+  {
+   "id": "reto",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con tiempo 3 el PBI conserva 0.34 del golpe, menos de 0.35; con tiempo 2 conserva 0.39.",
+   "basis": "Difusión exp(-t·L) sobre la red de cinco series: 0.3423 con tiempo 3 y 0.3913 con tiempo 2.",
+   "when": "success",
+   "checks": [{ "field": "pbi", "max": 0.3499 }]
+  }
+ ]
+}

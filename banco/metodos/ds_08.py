@@ -158,6 +158,15 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
         f"en prueba ({costo_rl:.2f} vs {costo_ss:.2f}/período)."
     )
 
+    # Si ambas políticas cierran sin stock casi siempre, la demanda cambió de nivel: ganar así no es un resultado útil
+    vacios = 100.0 * float(np.mean((inv_rl <= 1e-9) & (inv_ss <= 1e-9)))
+    no_sirve = vacios > 50.0
+    if no_sirve:
+        titular = (
+            f"Las dos políticas cierran sin stock en {vacios:.0f}% de los meses de prueba: la demanda subió de 10.0 a "
+            f"{float(np.mean(d_te)):.1f} unidades. El {ahorro_pct:.1f}% de ahorro de Q-learning no es útil; hay que reentrenar."
+        )
+
     avisos = [
         f"Se trata esta serie macro de flujo como demanda normalizada (10 u = {10*escala:,.0f} {ds.unidad}) "
         f"con costos mantener={C_MANT:g}, quiebre={C_QUIEBRE:g} y pedido fijo={C_FIJO:g}."
@@ -205,4 +214,4 @@ def correr(ds: Dataset, panel: dict[str, Dataset]) -> dict:
         "s_opt": int(s_opt),
         "S_opt": int(S_opt),
     }
-    return {"titular": titular, "metricas": metricas, "figura": fig, "datos": datos, "avisos": avisos}
+    return {"titular": titular, "metricas": metricas, "figura": fig, "datos": datos, "avisos": avisos, "falla": no_sirve}

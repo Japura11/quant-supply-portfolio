@@ -1,0 +1,71 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La corrida guardó solo la serie de los dos primeros modos. Los demás modos aparecen en el porcentaje, no en el gráfico de arriba.",
+  "Las siete series son variaciones mensuales estandarizadas, con 200 meses alineados. El análisis solo ve relaciones lineales entre ellas en el mismo mes.",
+  "Los modos son resúmenes estadísticos. Que dos series pesen parecido en un modo no prueba que una cause la otra.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "cinco",
+   "claim": "ochenta",
+   "step": 4,
+   "variant": "panel",
+   "params": { "modos": 5 },
+   "accepted": true,
+   "basis": "28.15 + 20.32 + 16.87 + 13.36 + 8.92 = 87.62%.",
+   "checks": [ { "field": "explicado", "min": 87.5, "max": 87.7 } ]
+  },
+  {
+   "id": "cuatro",
+   "claim": "ochenta",
+   "step": 4,
+   "variant": "panel",
+   "params": { "modos": 4 },
+   "accepted": false,
+   "basis": "28.15 + 20.32 + 16.87 + 13.36 = 78.70%, menos de 80%.",
+   "checks": [ { "field": "explicado", "min": 78.6, "max": 78.8 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "primero",
+   "kind": "derived",
+   "steps": [0],
+   "text": "El primer modo explica 28.2% de la variación conjunta de las siete series mensuales.",
+   "basis": "Varianza explicada 28.15% en banco/metodos/phy_02.py, sobre 200 meses de variaciones estandarizadas de las siete series mensuales del BCRP."
+  },
+  {
+   "id": "pesos",
+   "kind": "derived",
+   "steps": [1],
+   "text": "En el primer modo el PBI y la manufactura pesan 0.59 cada uno.",
+   "basis": "Cargas del modo 1: PBI mensual 0.5936 y manufactura 0.5922; las otras cinco series pesan 0.39 o menos."
+  },
+  {
+   "id": "segundo",
+   "kind": "derived",
+   "steps": [2],
+   "text": "El segundo modo explica 20.3% y juntos suman 48.5%; en él pesan el cobre (0.635) y el tipo de cambio (-0.568).",
+   "basis": "Varianza 20.32% y 28.15% en la corrida; suma 48.5%. Cargas del modo 2 con signos opuestos."
+  },
+  {
+   "id": "todos",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Los siete modos explican 100% y el último aporta 3.99%.",
+   "basis": "Varianza explicada por modo: 28.15, 20.32, 16.87, 13.36, 8.92, 8.39 y 3.99%."
+  },
+  {
+   "id": "ochenta",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Cinco modos explican 87.6% y cuatro 78.7%, menos de 80%; hacen falta cinco para llegar a 80%.",
+   "basis": "Modos para 80% = 5 en la corrida. Suma acumulada: 28.15, 48.47, 65.34, 78.70 y 87.62%.",
+   "when": "success",
+   "checks": [ { "field": "explicado", "min": 80 }, { "field": "modos", "max": 5 } ]
+  }
+ ]
+}

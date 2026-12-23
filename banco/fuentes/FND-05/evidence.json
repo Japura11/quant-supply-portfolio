@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La corrida solo guardó cinco horizontes (1, 2, 5, 10 y 30 meses). El control elige entre ellos y no interpola.",
+  "Los números salen de 1000 remuestreos por horizonte con bloques de 6 meses. Con otra semilla podrían moverse, sobre todo el error del stock de seguridad.",
+  "El ancho relativo 1 / raíz de k vale solo si los meses fueran independientes. La corrida no guardó el ancho que midió con bloques.",
+  "Las tres reglas son: asimetría de 0.5 o menos, curtosis en exceso de 1 o menos y error del stock de seguridad de 10% o menos. Son umbrales del método, no leyes.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "cinco",
+   "claim": "falla",
+   "step": 4,
+   "variant": "cobre",
+   "params": { "opcion": 3 },
+   "accepted": true,
+   "basis": "Opción 3 es 5 meses: error del stock de seguridad 15.29%.",
+   "checks": [ { "field": "errorSS", "min": 15.2, "max": 15.4 } ]
+  },
+  {
+   "id": "diez",
+   "claim": "falla",
+   "step": 4,
+   "variant": "cobre",
+   "params": { "opcion": 4 },
+   "accepted": false,
+   "basis": "Opción 4 es 10 meses: error 0.95%, dentro del límite.",
+   "checks": [ { "field": "errorSS", "min": 0.9, "max": 1 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "un-mes",
+   "kind": "derived",
+   "steps": [0],
+   "text": "Con un mes la asimetría es -0.43 y la curtosis en exceso es 0.79.",
+   "basis": "Bootstrap de bloques sobre la variación logarítmica mensual del cobre LME (BCRP) en banco/metodos/fnd_05.py: asimetría -0.4343, curtosis 0.7943. Una campana tiene 0 y 0."
+  },
+  {
+   "id": "dos-meses",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Con 2 meses la asimetría es -0.16 y la curtosis es -0.04.",
+   "basis": "Corrida de banco/metodos/fnd_05.py: asimetría -0.1618, curtosis -0.0422."
+  },
+  {
+   "id": "ancho",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Si los meses fueran independientes, el promedio de 10 meses tiene 32% del ancho de un mes (31.6%).",
+   "basis": "Desviación del promedio = desviación / raíz de k; 1 / raíz de 10 = 0.316. Es teoría, no una medida de la corrida."
+  },
+  {
+   "id": "regla",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Desde 10 meses y hasta 30 se cumplen asimetría 0.5 o menos, curtosis 1 o menos y error de 10% o menos; con 10 meses el error es 0.95%. El stock de seguridad normal cubre 95% de los casos.",
+   "basis": "k_normal = 10 en la corrida. Stock normal = 1.645 · desviación; stock real = cuantil 95% menos la media."
+  },
+  {
+   "id": "falla",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con 5 meses el error del stock de seguridad es 15.29%, más que con 2 meses (3.10%) y con 10 meses (0.95%); pasa de 10%.",
+   "basis": "error_ss95_normal_pct = [1.93, 3.1, 15.29, 0.95, 2.83] para 1, 2, 5, 10 y 30 meses.",
+   "when": "success",
+   "checks": [ { "field": "errorSS", "min": 10.01 } ]
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La muestra del gráfico son 250 días tomados de los 591 posteriores a la estimación; la peor caída es la de esos 250.",
+  "El peor día (VaR) y la pérdida promedio (ES) salen de una cola GPD ajustada sobre el percentil 95 de las pérdidas de entrenamiento (cerca de 885 días). Por eso el control llega solo a un día de cada 250.",
+  "La fracción de días sobre el umbral (5.08%) y la media y el desvío de la normal se despejan de las cifras publicadas de la corrida; con ellas se reproduce el VaR de 3.43%.",
+  "A un día de cada 25 el modelo da menos que la normal (1.85% contra 2.11%): cerca del umbral la normal sobrestima los días comunes.",
+  "Fuera de muestra hubo 8 quiebres en 591 días (1.35%) contra 1% esperado; la prueba de Kupiec no rechaza (p 0.41).",
+  "Los retornos se tratan como si no dependieran unos de otros; no se modela la volatilidad cambiante.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "uno-75",
+   "claim": "reto",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "N": 175 },
+   "accepted": true,
+   "basis": "u + (sigma/xi)·((0.0508·175)^xi - 1) = 4.1563.",
+   "checks": [{ "field": "var", "min": 4.15, "max": 4.17 }]
+  },
+  {
+   "id": "uno-150",
+   "claim": "reto",
+   "step": 4,
+   "variant": "bvl",
+   "params": { "N": 150 },
+   "accepted": false,
+   "basis": "Con un día de cada 150 el VaR es 3.9494, menor que 4.",
+   "checks": [{ "field": "var", "min": 3.94, "max": 3.96 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "dias",
+   "kind": "derived",
+   "steps": [0],
+   "text": "En los 250 días mostrados de la bolsa de Lima, la peor caída diaria fue 5.19%.",
+   "basis": "Mínimo de retornos_oos en banco/resultados/QNT-07.json: -5.187."
+  },
+  {
+   "id": "var",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El peor día de cada 100 pierde 3.43% o más (VaR al 99%); con una campana normal serían 2.81%. Fuera de muestra, 8 de 591 días superaron el VaR.",
+   "basis": "VaR EVT 3.426, VaR normal 2.8145, quiebres 8/591 en la corrida de banco/metodos/qnt_07.py."
+  },
+  {
+   "id": "es",
+   "kind": "derived",
+   "steps": [2],
+   "text": "La pérdida promedio en esos días es 4.88% (ES), 1.46 puntos por encima del VaR.",
+   "basis": "ES = (VaR + sigma - xi·u)/(1 - xi) = (3.426 + 0.999 - 0.1401·1.6028)/0.8599 = 4.885; diferencia 4.885 - 3.426 = 1.46."
+  },
+  {
+   "id": "cola",
+   "kind": "derived",
+   "steps": [3],
+   "text": "La forma de la cola es 0.14; un día de cada 250 pierde 4.65% con la GPD y 3.21% con la normal.",
+   "basis": "xi = 0.1401. Con un día de cada 250: VaR GPD 4.6525 y VaR normal 3.2141."
+  },
+  {
+   "id": "reto",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Un día de cada 175 pierde 4.16% o más, y con un día de cada 150 el peor día es 3.95%: el peor día pasa de 4% desde un día de cada 175.",
+   "basis": "VaR GPD: 4.1563 con un día de cada 175 y 3.9494 con un día de cada 150.",
+   "when": "success",
+   "checks": [{ "field": "var", "min": 4 }]
+  }
+ ]
+}

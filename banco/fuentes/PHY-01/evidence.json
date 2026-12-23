@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La corrida solo prueba 37 ciclos enteros: los que se repiten de 3 a 39 veces en los 79 trimestres. El control elige entre ellos.",
+  "La prueba usa el logaritmo del PBI sin tendencia lineal y la compara con ruido rojo de un solo paso (φ = 0.592). El choque de 2020 pesa mucho en ese ruido.",
+  "El ciclo de 2.03 trimestres supera el umbral por muy poco y su p = 0.046 queda cerca de 0.05. Otra semilla o otra tendencia podrían cambiar el veredicto.",
+  "El porcentaje explicado es la potencia del ciclo dividida entre 78, la suma de cuadrados de la serie estandarizada. Lo calcula la página.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "dos",
+   "claim": "unico",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "ciclos": 39 },
+   "accepted": true,
+   "basis": "Ciclo de 2.03 trimestres: potencia 3.4208 contra umbral 3.3773, es decir 101.3%.",
+   "checks": [ { "field": "umbral", "min": 101, "max": 101.6 } ]
+  },
+  {
+   "id": "anual",
+   "claim": "unico",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "ciclos": 20 },
+   "accepted": false,
+   "basis": "Ciclo de 3.95 trimestres: potencia 1.2546 contra umbral 6.2269, es decir 20.1%.",
+   "checks": [ { "field": "umbral", "min": 19.5, "max": 20.7 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "sin-tendencia",
+   "kind": "derived",
+   "steps": [0],
+   "text": "El PBI trimestral de 79 trimestres se analiza en logaritmos y sin tendencia lineal.",
+   "basis": "Preparación de banco/metodos/phy_01.py sobre el PBI trimestral del INEI."
+  },
+  {
+   "id": "prueba",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El ciclo de 3.95 trimestres (20 repeticiones) explica 1.6% de la variación sin tendencia.",
+   "basis": "Potencia del espectro guardado entre 78: la suma de cuadrados de la serie estandarizada. La onda se calcula en la página con la misma transformada de Fourier."
+  },
+  {
+   "id": "ruido-rojo",
+   "kind": "derived",
+   "steps": [2],
+   "text": "El ruido rojo tiene φ = 0.592 y el ciclo de 3.95 trimestres llega a 20.1% de su umbral del 95%.",
+   "basis": "Umbral guardado en la corrida: ruido rojo AR(1) por la constante de 37 pruebas. Potencia / umbral = 20.1%."
+  },
+  {
+   "id": "p",
+   "kind": "derived",
+   "steps": [3],
+   "text": "El ciclo de 2.03 trimestres llega a 101.3% del umbral y tiene p = 0.046 tras corregir por 37 pruebas.",
+   "basis": "p_pico = 0.046031 en la corrida de banco/metodos/phy_01.py. La página reproduce 0.046 con p = 1 − (1 − e^(−q/2))^37."
+  },
+  {
+   "id": "unico",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Solo el ciclo de 2.03 trimestres pasa 100% del umbral, con 101.3%. Ninguno de los otros 36 lo supera.",
+   "basis": "Razón potencia / umbral de los 37 ciclos guardados; el segundo más alto es 32% (2.14 y 3.76 trimestres).",
+   "when": "success",
+   "checks": [ { "field": "umbral", "min": 100.01 } ]
+  }
+ ]
+}

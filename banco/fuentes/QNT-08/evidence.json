@@ -1,0 +1,74 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "PBI e IPC crecen juntos con el tiempo; el equilibrio estadístico no prueba que uno cause al otro.",
+  "La vida media de 1.14 trimestres sale de un AR(1) sobre el desvío estimado; el cierre se simula con esa velocidad fija. El control solo cambia el desvío inicial.",
+  "La franja de ±0.5σ es una convención de esta lección para decir cerca del equilibrio.",
+  "Solo un par de cuatro pasa la prueba tras la corrección de Holm (p de Holm 0.011); la elección del mejor par entre cuatro es parte del resultado.",
+  "El equilibrio se calcula con el IPC sin estacionalidad y se compara con el PBI observado: parte de la brecha del gráfico puede ser estacionalidad.",
+  "Solo 67 trimestres; los datos del PBI y del IPC son los de la corrida, sin revisión posterior.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "uno-y-medio",
+   "claim": "reto",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "z0": 1.5 },
+   "accepted": true,
+   "basis": "1.14·log2(1.5/0.5) = 1.81 trimestres.",
+   "checks": [{ "field": "cierre", "min": 1.8, "max": 1.82 }]
+  },
+  {
+   "id": "dos",
+   "claim": "reto",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "z0": 2 },
+   "accepted": false,
+   "basis": "1.14·log2(2/0.5) = 2.28 trimestres, más de dos.",
+   "checks": [{ "field": "cierre", "min": 2.27, "max": 2.29 }]
+  }
+ ],
+ "claims": [
+  {
+   "id": "par",
+   "kind": "derived",
+   "steps": [0],
+   "text": "El PBI trimestral y el equilibrio calculado con el IPC suben juntos desde 2010; ambos crecen con el tiempo y eso no prueba causa.",
+   "basis": "PBI observado de 90023 a 157239 millones de S/ de 2007 (2010 a 2026); equilibrio de 102568 a 158236. Engle-Granger con Holm: p de Holm 0.011."
+  },
+  {
+   "id": "desvio",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El mayor desvío fue -5.25 en el segundo trimestre de 2020 (2020-04); en el modelo de corrección el PBI ajusta la brecha y el IPC no (p 0.747).",
+   "basis": "Mínimo del spread estandarizado: -5.2508 en 2020-04-01. ECM: p 0.000 para el PBI y 0.747 para el IPC."
+  },
+  {
+   "id": "cierre",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Un desvío de 2σ se reduce a la mitad cada 1.1 trimestres y entra en ±0.5σ en 2.3 trimestres.",
+   "basis": "Vida media 1.14 trimestres; phi = 0.5^(1/1.14) = 0.5444; 1.14·log2(2/0.5) = 2.28."
+  },
+  {
+   "id": "mayor",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con un desvío de 4σ la brecha tarda 3.4 trimestres en entrar en ±0.5σ; duplicar el desvío suma 1.1 trimestres.",
+   "basis": "1.14·log2(4/0.5) = 3.42; cada duplicación suma una vida media, 1.14."
+  },
+  {
+   "id": "reto",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con un desvío de 1.5σ la brecha entra en ±0.5σ en 1.8 trimestres, menos de dos; con 2σ tarda 2.3.",
+   "basis": "1.14·log2(1.5/0.5) = 1.81 y 1.14·log2(2/0.5) = 2.28.",
+   "when": "success",
+   "checks": [{ "field": "cierre", "max": 1.99 }]
+  }
+ ]
+}

@@ -152,7 +152,8 @@ def correr_celda(modulo, ds: Dataset, panel: dict[str, Dataset]) -> dict:
             r = modulo.correr(ds, panel)
             archivo = f"{modulo.ID}__{ds.id}.png"
             r["figura"].savefig(SALIDA / archivo, dpi=130)
-        celda |= {"estado": "funciona", "motivo": r["titular"], "metricas": _limpio(r["metricas"]),
+        # "falla": corrió y se muestra completo, pero su propio chequeo dice que la conclusión no sirve
+        celda |= {"estado": "falla" if r.get("falla") else "funciona", "motivo": r["titular"], "metricas": _limpio(r["metricas"]),
                   "datos": _limpio(r.get("datos", {})), "avisos": r.get("avisos", []) + ([ds.nota] if ds.nota else []), "grafico": archivo}
     except NoAplica as e:
         celda |= {"estado": "no aplica", "motivo": str(e)}

@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "El filtro de esta página usa ganancia fija sobre el PBI sin efecto estacional. Las ganancias distintas de 0.73 simulan otro ajuste y no salen de la corrida de Python.",
+  "El nivel suavizado de la corrida usa también los datos futuros; el filtro de la página, solo los pasados.",
+  "El ciclo estacional de cuatro trimestres se estimó en la corrida y aquí se resta tal como quedó.",
+  "El nivel local supone que el nivel cambia al azar. El segundo trimestre de 2020 es un golpe que ese supuesto no anticipa.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "medio",
+   "claim": "equilibrio",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "ganancia": 0.5787 },
+   "accepted": true,
+   "basis": "Con ganancia 0.5787 el retraso medio es 0.73 y el filtro cambia 1748 por trimestre.",
+   "checks": [ { "field": "retraso", "min": 0.72, "max": 0.74 }, { "field": "cambioMedio", "min": 1740, "max": 1756 } ]
+  },
+  {
+   "id": "tarde",
+   "claim": "equilibrio",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "ganancia": 0.4787 },
+   "accepted": false,
+   "basis": "Con ganancia 0.4787 el filtro cambia menos pero el retraso medio es 1.09, más de un trimestre.",
+   "checks": [ { "field": "retraso", "min": 1.08, "max": 1.1 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "ruido",
+   "kind": "derived",
+   "steps": [0],
+   "text": "El ruido es 34% de la variación estimada. Antes se quitó un ciclo estacional de cuatro trimestres.",
+   "basis": "fraccion_ruido = 0.338 en la corrida de banco/metodos/fnd_02.py sobre el PBI trimestral del INEI. El PBI sin efecto estacional es el nivel suavizado más el ruido."
+  },
+  {
+   "id": "ganancia",
+   "kind": "derived",
+   "steps": [1],
+   "text": "La ganancia estimada es 0.73: el dato nuevo pesa 73% y el estimado anterior, 27%.",
+   "basis": "K = 0.7287 en la corrida. Sale de la relación señal ruido Q/R = 1.957 con K = (−q + √(q² + 4q)) / 2."
+  },
+  {
+   "id": "poca",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Con ganancia 0.13 el filtro marca 127 mil millones de S/ de 2007 (126973 millones) en el segundo trimestre de 2020, cuando el dato sin estación es de unos 98 mil millones (97584 millones).",
+   "basis": "Filtro m(t) = m(t−1) + K·(dato − m(t−1)) con K = 0.1287, calculado en la página sobre los datos de la corrida. Es otro ajuste, no la corrida de Python. Retraso medio (1 − K) / K = 6.77 trimestres."
+  },
+  {
+   "id": "mucha",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Con ganancia 0.93 el filtro marca casi 100 mil millones (99887 millones) en 2020 y cambia 2481 millones por trimestre, casi como el dato, que cambia 2689.",
+   "basis": "Filtro con K = 0.9287 calculado en la página sobre los datos de la corrida. El cambio medio es el promedio del valor absoluto de la diferencia entre trimestres. Es otro ajuste, no la corrida de Python."
+  },
+  {
+   "id": "equilibrio",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con ganancia 0.53 o 0.58 el filtro cambia menos de 1800 por trimestre y tarda un trimestre o menos.",
+   "basis": "K = 0.5287: retraso 0.89 y cambio 1664. K = 0.5787: retraso 0.73 y cambio 1748. Con 0.73 el cambio es 2022 y no cumple.",
+   "when": "success",
+   "checks": [ { "field": "retraso", "max": 1 }, { "field": "cambioMedio", "max": 1800 } ]
+  }
+ ]
+}

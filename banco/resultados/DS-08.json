@@ -8,14 +8,14 @@
    "metodo": "DS-08",
    "dataset": "pbi_mensual",
    "estado": "no aplica",
-   "motivo": "'PBI mensual' es de tipo 'indice' (201 datos): una política de reposición exige una serie de flujo (demanda), no precios, índices ni tasas.",
+   "motivo": "'PBI mensual' es de tipo 'indice' (202 datos): una política de reposición exige una serie de flujo (demanda), no precios, índices ni tasas.",
    "segundos": 0.0
   },
   {
    "metodo": "DS-08",
    "dataset": "produccion_manufacturera",
    "estado": "no aplica",
-   "motivo": "'Producción manufacturera' es de tipo 'indice' (201 datos): una política de reposición exige una serie de flujo (demanda), no precios, índices ni tasas.",
+   "motivo": "'Producción manufacturera' es de tipo 'indice' (202 datos): una política de reposición exige una serie de flujo (demanda), no precios, índices ni tasas.",
    "segundos": 0.0
   },
   {
@@ -49,8 +49,8 @@
   {
    "metodo": "DS-08",
    "dataset": "importaciones_fob",
-   "estado": "funciona",
-   "motivo": "Q-learning baja el costo de inventario 10.8% frente a (s,S)=(6,11) en prueba (20.24 vs 22.70/período).",
+   "estado": "falla",
+   "motivo": "Las dos políticas cierran sin stock en 100% de los meses de prueba: la demanda subió de 10.0 a 14.7 unidades. El 10.8% de ahorro de Q-learning no es útil; hay que reentrenar.",
    "metricas": {
     "Costo medio RL (prueba)": 20.24,
     "Costo medio (s,S) (prueba)": 22.7,
@@ -446,7 +446,7 @@
     "Se trata esta serie macro de flujo como demanda normalizada (10 u = 3,223 Millones de US$) con costos mantener=1, quiebre=5 y pedido fijo=4."
    ],
    "grafico": "DS-08__importaciones_fob.png",
-   "segundos": 1.9
+   "segundos": 1.23
   },
   {
    "metodo": "DS-08",
@@ -460,7 +460,7 @@
    "dataset": "pbi_trimestral",
    "estado": "falla",
    "motivo": "Empate: Q-learning baja el costo solo 0.3% frente a (s,S) (pide 2%). La regla simple basta.",
-   "segundos": 0.45
+   "segundos": 0.33
   }
  ]
 }

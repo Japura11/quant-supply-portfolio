@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La recta se ajusta sobre el logaritmo del PBI: crece a tasa constante. El arranque es el nivel de la recta al inicio de 2007, comparado con el de la mejor.",
+  "Las rectas distintas de la mejor son propuestas de la página. Solo la mejor recta sale de la corrida de Python; el control no vuelve a estimarla.",
+  "Los errores están autocorrelacionados (Durbin-Watson 0.79) y el golpe de 2020 pesa mucho en la suma. La corrida usa errores estándar robustos (HAC) que esta página no muestra.",
+  "El error extra compara sumas de cuadrados de los desvíos en logaritmos, no en millones de soles.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "casi",
+   "claim": "cerca",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "pendiente": 3.25, "arranque": 2 },
+   "accepted": true,
+   "basis": "Con 3.25% anual y arranque 2% más alto el error extra es 9.01%.",
+   "checks": [ { "field": "extra", "min": 8.9, "max": 9.1 } ]
+  },
+  {
+   "id": "lejos",
+   "claim": "cerca",
+   "step": 4,
+   "variant": "pbi",
+   "params": { "pendiente": 3, "arranque": 0 },
+   "accepted": false,
+   "basis": "Con 3% anual y el arranque de la mejor, el error extra es 18.17%.",
+   "checks": [ { "field": "extra", "min": 18, "max": 18.4 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "recta",
+   "kind": "derived",
+   "steps": [0],
+   "text": "La recta de crecimiento constante tiene dos números: la pendiente y el nivel con que parte en 2007.",
+   "basis": "Ajuste de log(PBI) contra el tiempo en años desde 2007-01 en banco/metodos/fnd_04.py, PBI trimestral del INEI."
+  },
+  {
+   "id": "cuadrados",
+   "kind": "derived",
+   "steps": [1],
+   "text": "El error de una recta es la suma de los cuadrados de la distancia de cada trimestre a la recta.",
+   "basis": "Definición de mínimos cuadrados ordinarios. Aquí la distancia es la diferencia de logaritmos, en %."
+  },
+  {
+   "id": "mala",
+   "kind": "derived",
+   "steps": [2],
+   "text": "Una recta de 2% anual con arranque 6% más abajo tiene un error total 9.9 veces el de la mejor (888.75% más).",
+   "basis": "Suma de cuadrados 33021 contra 3340 de la mejor, calculada en la página sobre el logaritmo del PBI trimestral. Es otra recta, no la corrida de Python."
+  },
+  {
+   "id": "mejor",
+   "kind": "derived",
+   "steps": [3],
+   "text": "La mejor recta crece 3.25% por año y explica 88.7% de la variación (R² = 0.887).",
+   "basis": "Corrida de Python: tendencia 3.25% anual, R² = 0.887. La página obtiene la misma pendiente y el mismo R² con la misma fórmula."
+  },
+  {
+   "id": "cerca",
+   "kind": "derived",
+   "steps": [4],
+   "text": "Con 3.25% por año y un arranque 2% más alto, el error extra es 9.0%, menos de 10%. Con la mejor recta es 0%.",
+   "basis": "Suma de cuadrados 3641 contra 3340 de la mejor: 9.01% más. Con 3% anual y el arranque de la mejor, el error extra es 18.17%.",
+   "when": "success",
+   "checks": [ { "field": "extra", "max": 10 } ]
+  }
+ ]
+}

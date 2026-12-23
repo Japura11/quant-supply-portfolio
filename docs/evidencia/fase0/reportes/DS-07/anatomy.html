@@ -796,65 +796,6 @@ const ISO_CSS = `
   const K = { iso, pathOf, slabOf, cylinder, solidSvg, lineSvg, dotsSvg, knurl, segment, lineOnTop, ring, rise, sideArc, sideSeam, planOutline, insetPlan };
   const P = {"origin":[321.962503820404,269.48389729262584],"scale":1.3197808989452453,"azimuth":54,"elevation":30};
   const C = {"n":10,"ini":2,"salto":3,"pausa":2,"tau":0.35,"paradas":[0,1,2,3,4,5,6,7,8,9],"km":[1,0.5682,0.2841,0.1894,0.1184,0.0473,0.0473,0.0237,0.0237,0],"azar":[1,0.4901,0.2402,0.1177,0.0577,0.0283,0.0139,0.0068,0.0033,0.0016],"x0":-59,"paso":16,"z0":8,"alto":74,"peso":-92,"yc":-6,"viga":112,"fx":[0.4046415132210869,0.708521425662794]};
-function poliedro(K, P, V, caras) {
-  const rad = Math.PI / 180;
-  const a = P.azimuth * rad, e = P.elevation * rad;
-  const ojo = [Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), Math.sin(e)];
-  const c = [0, 1, 2].map((i) => V.reduce((s, p) => s + p[i], 0) / V.length);
-  const px = V.map((p) => K.iso(p, P));
-  const tonos = ["", "", "", ""];
-  const lados = new Map();
-  let techo = "";
-  for (const cara of caras) {
-    const [A, B, C] = [V[cara[0]], V[cara[1]], V[cara[2]]];
-    const u = [0, 1, 2].map((i) => B[i] - A[i]), w = [0, 1, 2].map((i) => C[i] - A[i]);
-    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-    const largo = Math.hypot(...n) || 1;
-    const fuera = n.reduce((s, v, i) => s + v * (A[i] - c[i]), 0) < 0 ? -1 : 1;
-    n = n.map((v) => (v * fuera) / largo);
-    const ve = n.reduce((s, v, i) => s + v * ojo[i], 0) > 1e-6;
-    if (ve) {
-      const d = K.pathOf(cara.map((i) => px[i]), true);
-      if (n[2] > 0.5) techo += d;
-      else {
-        const luz = (-Math.sin(a) * n[0] + Math.cos(a) * n[1] + 1) / 2;
-        tonos[Math.min(3, Math.max(0, Math.floor(luz * 4)))] += d;
-      }
-    }
-    cara.forEach((i, j) => {
-      const s = cara[(j + 1) % cara.length];
-      const id = Math.min(i, s) + "-" + Math.max(i, s);
-      lados.set(id, (lados.get(id) || 0) + (ve ? 1 : 0));
-    });
-  }
-  let borde = "", pliegue = "";
-  for (const [id, n] of lados) {
-    const [i, j] = id.split("-").map(Number);
-    if (n === 1) borde += K.pathOf([px[i], px[j]]);
-    if (n === 2) pliegue += K.pathOf([px[i], px[j]]);
-  }
-  const orden = [...px].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  const media = (lista) => {
-    const r = [];
-    for (const p of lista) {
-      while (r.length > 1) {
-        const [m, l] = [r[r.length - 2], r[r.length - 1]];
-        if ((l[0] - m[0]) * (p[1] - m[1]) - (l[1] - m[1]) * (p[0] - m[0]) > 0) break;
-        r.pop();
-      }
-      r.push(p);
-    }
-    return r.slice(0, -1);
-  };
-  const casco = [...media(orden), ...media([...orden].reverse())];
-  return { fill: K.pathOf(casco, true), outline: borde, crease: pliegue, top: techo, shades: tonos };
-}
-function prismaY(K, P, perfil, y0, y1) {
-  const n = perfil.length;
-  const V = [...perfil.map(([x, z]) => [x, y0, z]), ...perfil.map(([x, z]) => [x, y1, z])];
-  const idx = perfil.map((_, i) => i);
-  return poliedro(K, P, V, [idx, idx.map((i) => i + n), ...idx.map((i) => [i, (i + 1) % n, ((i + 1) % n) + n, i + n])]);
-}
 function mano(K, P) {
   const S = (paths, tone = "mid", extra = {}) => K.solidSvg(paths, { tone, ...extra });
   const L = (d, tone = "lo", extra = {}) => K.lineSvg(d, { tone, ...extra });

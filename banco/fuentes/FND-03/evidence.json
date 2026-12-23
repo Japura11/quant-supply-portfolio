@@ -1,0 +1,72 @@
+{
+ "version": 2,
+ "sources": [],
+ "limits": [
+  "La corrida solo guardó la matriz de transición de cuatro grupos. El control no cambia cuántos grupos hay: mezcla la matriz observada con una sin pista (cada fila igual al total de su columna). Eso simula otro ajuste, no sale de la corrida de Python.",
+  "Los grupos son cuartiles de la variación logarítmica mensual de las importaciones FOB: 200 transiciones, 50 por fila.",
+  "Las variaciones mensuales conservan efectos de calendario y rebotes, y la medida no los separa de una pista real.",
+  "La información mutua con corrección de Miller-Madow resta el sesgo de muestra finita y no puede bajar de cero.",
+  "Explicación sin revisión independiente."
+ ],
+ "cases": [
+  {
+   "id": "cuarenta",
+   "claim": "cero",
+   "step": 4,
+   "variant": "importaciones",
+   "params": { "peso": 40 },
+   "accepted": true,
+   "basis": "Con peso 40% la información mutua plug-in es 0.0242 bits, menos que el sesgo 0.0325: la ayuda queda en 0%.",
+   "checks": [ { "field": "ayuda", "max": 0 } ]
+  },
+  {
+   "id": "cincuenta",
+   "claim": "cero",
+   "step": 4,
+   "variant": "importaciones",
+   "params": { "peso": 50 },
+   "accepted": false,
+   "basis": "Con peso 50% la información mutua plug-in es 0.0378 bits, mayor que 0.0325: la ayuda es 0.26%.",
+   "checks": [ { "field": "ayuda", "min": 0.2, "max": 0.3 } ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "sorpresa",
+   "kind": "derived",
+   "steps": [0],
+   "text": "La sorpresa del próximo grupo es 2.01 bits (2.0107), entre cuatro grupos del mismo tamaño.",
+   "basis": "Entropía de Miller-Madow de la variación logarítmica mensual de importaciones FOB (BCRP) en banco/metodos/fnd_03.py. Dos bits son cuatro opciones parejas."
+  },
+  {
+   "id": "pista",
+   "kind": "derived",
+   "steps": [1],
+   "text": "Tras una baja fuerte viene una subida fuerte 54% de las veces; tras una subida fuerte, 8%.",
+   "basis": "Matriz de transición de la corrida, 200 transiciones: fila baja fuerte [10, 14, 22, 54] y fila sube fuerte [38, 32, 22, 8]."
+  },
+  {
+   "id": "anticipado",
+   "kind": "derived",
+   "steps": [2],
+   "text": "El mes anterior elimina 0.12 bits (0.1207) de 2.01 y quedan 1.89; la ayuda es 6.0%.",
+   "basis": "Información mutua MM = 0.1207 bits; H(Y) = 2.0107; H(Y|X) = 1.8899; ayuda = 0.1207 / 2.0107 = 6.01% en la corrida."
+  },
+  {
+   "id": "azar",
+   "kind": "derived",
+   "steps": [3],
+   "text": "Sin pista, cada grupo siguiente vale cerca de 25% y la ayuda es 0%. Ninguna de 500 permutaciones al azar igualó la información observada (p = 0.002).",
+   "basis": "p = (1 + 0) / 501 = 0.002 en la corrida. Con peso 0% cada celda es el total de su columna: 49, 50, 50 y 51 de 200."
+  },
+  {
+   "id": "cero",
+   "kind": "derived",
+   "steps": [4],
+   "text": "La corrección de Miller-Madow resta 0.032 bits con 200 meses y la ayuda llega a 0% con un peso de 40% o menos. La muestra es de 200 meses.",
+   "basis": "Sesgo = 9 / (2 · 200 · ln 2) = 0.0325 bits. Peso 40%: información plug-in 0.0242. Peso 50%: 0.0378 y ayuda 0.26%.",
+   "when": "success",
+   "checks": [ { "field": "ayuda", "max": 0 } ]
+  }
+ ]
+}
